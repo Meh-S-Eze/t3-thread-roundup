@@ -1,18 +1,22 @@
 # Work Outline for T3 Code
 
-See your projects and keep chatting in the same window. Open one conversation, ask what changed across a group, or check just the threads you want to compare.
+Keep your projects beside T3 chat. Pick one conversation as **Master** for questions across projects. Check threads from any group and choose **Draft in Master** to add a link to each one alongside your question.
 
 **Preview 0.1.1** · For T3 Code desktop **0.1.18** · Unofficial, English outline controls
 
-![The Field guide overview alongside a nested outline. Print layout and Export to web are checked in two groups. The left box says Draft in Master.](docs/outline.png)
+![Two checked threads, one Master draft. Print layout and Export to web are checked in separate groups. Draft in Master puts both links under the question “What’s blocking the print and web releases?”](docs/master-draft.png)
 
-[Open at full size (2048 × 1280)](docs/outline.png) · Fictional projects in a simulated T3 session.
+Here, **Print layout** belongs to **Field guide** and **Export to web** belongs to **Studio tools**. A dash beside each group means only some of its threads are selected. Pressing **Send** in Master posts one message there. The two linked chats receive no messages.
 
-The box on the left always drafts in **Master**. Here, **Print layout** and **Export to web** are checked in different groups so you can ask what’s blocking both releases. The chat on the right is **Field guide · Overview**. Type there to ask about that group.
+[See the checked threads](docs/outline.png) · [See the draft in Master](docs/master-review.png) · Full-size screenshots (2048 × 1280) with fictional projects.
 
-**Field guide** is a T3 group. Its two chat bubbles open the overview for all seven conversations. **Offline maps** is one of those conversations. Its single bubble opens that chat, and its arrow reveals three related threads. The group still contains the other conversations, including **Print layout** and **Photo credits**.
+## Open a group or a thread
 
-![Close-up of the outline showing a group with a parent thread, status badges, pinned conversations, and checkboxes.](docs/outline-detail.png)
+Click a **group name** to open its overview on the right. Click a **thread title** to open that conversation. The checkboxes let you choose what to include while keeping the current chat open.
+
+![Field guide · Overview is open on the right while the sidebar holds a question for Master with two threads selected.](docs/outline.png)
+
+In the [outline close-up](docs/outline-detail.png), the two bubbles beside **Field guide** mark the group overview. **Offline maps** is one of its seven conversations. The arrow beside it reveals three related threads.
 
 The colored badges summarize activity below each heading. A blue **Unread** marks a reply to catch up on. Green **Working** marks a run in progress. Orange **Stopped** means a run ended early. A pin marks a pinned chat. The thin bar shows how the threads split across states, including quiet threads in gray.
 
@@ -34,8 +38,8 @@ Click **Set up Master**, find the chat by title, project or machine, and choose 
 ![Choosing an existing project chat as Master](docs/master.png)
 
 - **Group names** open an overview when Master is connected. The first visit can create a real T3 chat in Master's project on its machine, using its model and permission settings. The starter is editable and waits for you to send it. Later visits reuse the overview.
-- **Checkboxes** choose which threads to attach. Select an entire group, a branch, or individual chats from one or more groups.
-- **Draft in Master** or Enter in the sidebar opens Master with your question and checked references ready to review. This works the same with zero, one or several groups selected. Nothing is sent until you send the draft.
+- **Checkboxes** choose which threads to link. Check an entire group, a branch, or individual threads across groups. A dash means part of a group or branch is selected.
+- **Draft in Master** or Enter in the sidebar always opens Master, even if you checked threads in just one group. Review your question and the selected links before you send.
 - **The chat on the right** follows the title you open. Click a group name and ask in its chat to include its active threads. Check threads in that group to narrow the question. Explicit thread links in your message take precedence. The agent needs access to the linked threads.
 - **Master** opens the single chat you chose. For a cross-project question, select the relevant threads first. A blank Master chat doesn't automatically have a copy of every conversation.
 
