@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+node_modules/
+work-outline/local.json
+work-outline/.local.lock/
+work-outline/.local-*.tmp
+dist/
+*.zip
