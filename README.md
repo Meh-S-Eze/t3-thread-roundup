@@ -2,13 +2,13 @@
 
 See your projects and keep chatting in the same window. Open one conversation, ask what changed across a group, or check just the threads you want to compare.
 
-**Preview 0.1.0** · For T3 Code desktop **0.1.18** · Unofficial, English outline controls
+**Preview 0.1.1** · For T3 Code desktop **0.1.18** · Unofficial, English outline controls
 
-![The Field guide overview alongside a nested outline. Two threads about printing and photo credits are selected for a follow-up.](docs/outline.png)
+![The Field guide overview alongside a nested outline. Print layout and Export to web are checked in two groups. The left box says Draft in Master.](docs/outline.png)
 
 [Open at full size (2048 × 1280)](docs/outline.png) · Fictional projects in a simulated T3 session.
 
-The chat header reads **Work Outline / Field guide · Overview**. The first part is the project chosen for coordination. The second part is the open conversation.
+The box on the left always drafts in **Master**. Here, **Print layout** and **Export to web** are checked in different groups so you can ask what’s blocking both releases. The chat on the right is **Field guide · Overview**. Type there to ask about that group.
 
 **Field guide** is a T3 group. Its two chat bubbles open the overview for all seven conversations. **Offline maps** is one of those conversations. Its single bubble opens that chat, and its arrow reveals three related threads. The group still contains the other conversations, including **Print layout** and **Photo credits**.
 
@@ -18,14 +18,14 @@ The colored badges summarize activity below each heading. A blue **Unread** mark
 
 ## Try it
 
-1. Get `Work-Outline-v0.1.0-t3-0.1.18.zip` from Releases. Check its SHA-256 against `SHA256SUMS.txt`, then extract the ZIP somewhere you can leave it.
+1. Get `Work-Outline-v0.1.1-t3-0.1.18.zip` from [Releases](https://github.com/Meh-S-Eze/t3-work-outline/releases/tag/v0.1.1). Check its SHA-256 against `SHA256SUMS.txt`, then extract the ZIP somewhere you can leave it.
 2. In T3 Code desktop, choose **View → Use Custom Frontend… → Browse…**. Select the extracted `Work-Outline/dist` folder containing `index.html`.
 3. Review the trust prompt. Choose **Trust and Use** only if you trust this build and anyone who can edit that folder. A custom frontend can read your conversations, access connected environments and run commands with your permissions.
 4. Open a thread by title. Use **Threads** to reach the familiar sidebar and **Outline** to come back. You can start here without configuring anything else.
 
 No separate server, account, build step or backend installation is needed for the release ZIP. To switch back, choose **View → Restore Bundled Frontend** before moving or deleting the folder. Your T3 conversations and any changes you made in them remain.
 
-## Ask about a group
+## Ask Master or a group
 
 Turn on **Settings → Labs → Thread groups** on the relevant T3 environments. Use **Threads** to arrange real groups. Create a dedicated ordinary chat in a project on the machine you want to coordinate from. Pick its model and permissions deliberately. Use a project whose instructions make sense across your work.
 
@@ -34,8 +34,9 @@ Click **Set up Master**, find the chat by title, project or machine, and choose 
 ![Choosing an existing project chat as Master](docs/master.png)
 
 - **Group names** open an overview when Master is connected. The first visit can create a real T3 chat in Master's project on its machine, using its model and permission settings. The starter is editable and waits for you to send it. Later visits reuse the overview.
-- **Checkboxes** select a group, a branch or individual conversations. A request within one group defaults to that group's overview. Use the dropdown to choose Master instead. Requests across groups go to Master.
-- **Draft** brings your question and thread references into T3's composer. Review them there and send when ready. A direct question in an overview includes the group's active threads by default. Checks narrow this scope. Explicit thread references in the message take precedence. The agent needs access to those threads to read them.
+- **Checkboxes** choose which threads to attach. Select an entire group, a branch, or individual chats from one or more groups.
+- **Draft in Master** or Enter in the sidebar opens Master with your question and checked references ready to review. This works the same with zero, one or several groups selected. Nothing is sent until you send the draft.
+- **The chat on the right** follows the title you open. Click a group name and ask in its chat to include its active threads. Check threads in that group to narrow the question. Explicit thread links in your message take precedence. The agent needs access to the linked threads.
 - **Master** opens the single chat you chose. For a cross-project question, select the relevant threads first. A blank Master chat doesn't automatically have a copy of every conversation.
 
 ## Find your place

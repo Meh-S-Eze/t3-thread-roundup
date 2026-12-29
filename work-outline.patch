@@ -1005,10 +1005,10 @@ index 0000000000000000000000000000000000000000..d241f61e59e6024f1b61e0c9be77a521
 +}
 diff --git a/apps/web/src/components/outline/WorkOutline.browser.test.tsx b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafefad23a49
+index 0000000000000000000000000000000000000000..6b98cbb64e3f72d7fc91f021fdf0847c3897612a
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
-@@ -0,0 +1,382 @@
+@@ -0,0 +1,391 @@
 +import { EnvironmentId, ThreadId, ProjectId } from "@t3tools/contracts/baseSchemas";
 +import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 +import { expect, it, vi } from "vite-plus/test";
@@ -1231,7 +1231,7 @@ index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafe
 +  const dock = screen.container.querySelector(".wo-dock")!;
 +  expect(dock.scrollWidth).toBeLessThanOrEqual(dock.clientWidth);
 +});
-+it("opens a group's own chat and drafts just the checked links, even with a partial group selected", async () => {
++it("opens a group overview while always drafting sidebar requests in Master", async () => {
 +  const { props, lead, child, master, openThread } = setup();
 +  const group = lead.group!;
 +  const chat = makeThreadFixture({
@@ -1245,7 +1245,7 @@ index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafe
 +  const store = useComposerDraftStore.getState();
 +  store.setPrompt(dest, "");
 +  window.localStorage.setItem("t3:work-outline:dock-expanded:v1", "[]");
-+  await using screen = await render(
++  const panel = (current: string | null) => (
 +    <>
 +      <style>{appCss}</style>
 +      <SidebarProvider>
@@ -1253,19 +1253,32 @@ index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafe
 +          <OutlineDock
 +            {...props}
 +            active={[chat, ...props.active]}
-+            current={null}
++            current={current}
 +            onShowThreads={vi.fn()}
 +            onNewThread={undefined}
 +          />
 +        </div>
 +      </SidebarProvider>
-+    </>,
++    </>
 +  );
++  const global = scopeThreadRef(master.environmentId, master.id);
++  store.clearDraftThread(global);
++  await using screen = await render(panel(null));
 +  await button("Studio").click();
 +  expect(openThread).toHaveBeenCalledExactlyOnceWith(dest);
 +  expect(store.getComposerDraft(dest)?.prompt).toBe(catchUp(group));
 +  await expect.element(button(lead.title)).toBeVisible();
 +  expect(screen.container.textContent).not.toContain(chat.title);
++  await screen.rerender(panel(keyFor(chat)));
++  expect(page.getByRole("combobox", { name: "Draft destination" }).query()).toBeNull();
++  await button("Daily briefing").click();
++  await expect
++    .element(page.getByRole("textbox", { name: "Ask Master" }))
++    .toHaveValue("Give me a short daily briefing across groups and machines. Read only.");
++  await button("Draft in Master").click();
++  expect(openThread).toHaveBeenLastCalledWith(global);
++  expect(store.getComposerDraft(global)?.prompt).toContain("across groups and machines");
++  expect(store.getComposerDraft(dest)?.prompt).toBe(catchUp(group));
 +  await button("Expand Voice work").click();
 +  const all = page.getByRole("checkbox", { name: "Select Studio", exact: true });
 +  const part = page.getByRole("checkbox", { name: "Select " + child.title, exact: true });
@@ -1275,24 +1288,20 @@ index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafe
 +  await part.click();
 +  await expect.element(all).toHaveAttribute("aria-checked", "mixed");
 +  await expect.element(screen.getByText("1 selected")).toBeVisible();
-+  await page.getByRole("textbox", { name: "Ask Studio" }).fill("What changed here?");
-+  await button("Draft in Studio").click();
-+  expect(openThread).toHaveBeenLastCalledWith(dest);
-+  const draft = store.getComposerDraft(dest)!;
-+  expect(draft.prompt).not.toContain(catchUp(group));
-+  expect(draft.prompt).toContain("What changed here?");
-+  expect(draft.threadContexts.map((t) => t.threadId)).toEqual([lead.id]);
++  await page.getByRole("textbox", { name: "Ask Master" }).fill("What changed here?");
++  await button("Draft in Master").click();
++  expect(openThread).toHaveBeenLastCalledWith(global);
++  expect(store.getComposerDraft(global)?.prompt).toContain("What changed here?");
++  expect(store.getComposerDraft(global)?.threadContexts.map((t) => t.threadId)).toEqual([lead.id]);
 +  await all.click();
 +  await expect.element(screen.getByText("2 selected")).toBeVisible();
-+  await page.getByRole("combobox", { name: "Draft destination" }).selectOptions("Master");
 +  await button("Draft in Master").click();
-+  const global = scopeThreadRef(master.environmentId, master.id);
 +  expect(openThread).toHaveBeenLastCalledWith(global);
 +  expect(store.getComposerDraft(global)?.threadContexts.map((t) => t.threadId)).toEqual([
 +    lead.id,
 +    child.id,
 +  ]);
-+  expect(store.getComposerDraft(dest)?.prompt).toBe(draft.prompt);
++  expect(store.getComposerDraft(dest)?.prompt).toBe(catchUp(group));
 +  store.clearDraftThread(dest);
 +  store.clearDraftThread(global);
 +});
@@ -1393,10 +1402,10 @@ index 0000000000000000000000000000000000000000..25a62a21a684bdbd565afe55e630dafe
 +});
 diff --git a/apps/web/src/components/outline/WorkOutline.tsx b/apps/web/src/components/outline/WorkOutline.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea6967d49b916
+index 0000000000000000000000000000000000000000..1422408d3d51d0890687c45dfe4e298d80042314
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.tsx
-@@ -0,0 +1,1107 @@
+@@ -0,0 +1,1048 @@
 +/* oxlint-disable shadcn/no-unknown-classes -- All wo- selectors are defined in the adjacent scoped CSS asset. */
 +/* oxlint-disable t3code/no-untranslated-copy -- English-only extension, kept out of the upstream product catalogs. */
 +import { useNowMinute } from "../../hooks/useNowMinute";
@@ -1436,7 +1445,7 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +import { Dialog, DialogDescription, DialogPopup, DialogTitle } from "../ui/dialog";
 +import { readThreadShell } from "../../state/entities";
 +import { SidebarTrigger, useSidebarMobile } from "../ui/sidebar";
-+import { catchUp, seedOverview, stageMasterDraft } from "./masterDraft";
++import { seedOverview, stageMasterDraft } from "./masterDraft";
 +import { createGroupChat, groupChatKey, reservedOverviewId } from "./groupChat";
 +import { MasterPicker } from "./MasterPicker";
 +import { saveMaster, useMasterProfile } from "./profile";
@@ -1538,7 +1547,6 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +  const [search, setSearch] = useState("");
 +  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 +  const [opening, setOpening] = useState("");
-+  const [globalFor, setGlobalFor] = useState("");
 +  const navigation = useRef(0);
 +  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Invalidate a pending navigation when this route is replaced or unmounted.
 +  useEffect(
@@ -1645,13 +1653,6 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +    return r ? [r] : [];
 +  });
 +  const missing = picked.size - selected.length;
-+  const firstGroup = selected[0]?.thread.group;
-+  const singleGroup = !picked.size
-+    ? currentOverview?.thread.group
-+    : !missing && firstGroup && selected.every((r) => r.group === firstGroup.id)
-+      ? firstGroup
-+      : null;
-+  const destination = singleGroup && singleGroup.id !== globalFor ? singleGroup : null;
 +  const checkedChat =
 +    docked &&
 +    currentOverview &&
@@ -1685,17 +1686,13 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +  }
 +  const pick = (keys: string[]) => {
 +    setProblem("");
-+    setGlobalFor("");
 +    setPicked((prev) => changeSelection(prev, keys));
 +  };
 +  function jump(row: Row) {
 +    navigation.current += 1;
 +    openThread(scopeThreadRef(row.thread.environmentId, row.thread.id));
 +  }
-+  async function overview(
-+    group: ThreadGroup,
-+    draft?: { message: string; targets: readonly Row[] },
-+  ) {
++  async function overview(group: ThreadGroup) {
 +    const existing = overviews.get(group.id)?.thread;
 +    const turn = ++navigation.current;
 +    setProblem("");
@@ -1707,14 +1704,7 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +      else throw new Error("Connect the Work Outline host to start this group’s overview.");
 +      if (turn !== navigation.current) return;
 +      const chat = existing ?? readThreadShell(ref);
-+      if (draft) {
-+        stageMasterDraft(
-+          ref,
-+          draft.targets.map((r) => r.thread),
-+          draft.message,
-+          group,
-+        );
-+      } else if (chat && !chat.latestUserMessageAt && !chat.latestRun && !chat.itemCount) {
++      if (chat && !chat.latestUserMessageAt && !chat.latestRun && !chat.itemCount) {
 +        seedOverview(ref, group);
 +      }
 +      const key = "group/" + group.id;
@@ -1727,7 +1717,7 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +      setOpening((pending) => (pending === group.id ? "" : pending));
 +    }
 +  }
-+  function stage(message: string, targets: readonly Row[] = selected, group?: ThreadGroup | null) {
++  function stage(message: string, targets: readonly Row[] = selected) {
 +    if (missing) {
 +      setProblem("A selection left the sidebar. Clear it and select again.");
 +      return;
@@ -1736,13 +1726,7 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +      message.trim() ||
 +      (targets.length
 +        ? "Catch me up on just the linked threads. What changed, what is unresolved, and what needs my attention? Read only."
-+        : group
-+          ? catchUp(group)
-+          : "Review my current work across linked machines. Group related threads and tell me what needs attention. Read only.");
-+    if (group) {
-+      void overview(group, { message: prompt, targets });
-+      return;
-+    }
++        : "Review my current work across linked machines. Group related threads and tell me what needs attention. Read only.");
 +    if (!master) return;
 +    try {
 +      navigation.current += 1;
@@ -2236,7 +2220,6 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +                  <button
 +                    onClick={() => {
 +                      setPicked(new Set());
-+                      setGlobalFor("");
 +                      setProblem("");
 +                    }}
 +                  >
@@ -2255,67 +2238,40 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +                  ))}
 +                </>
 +              ) : (
-+                <span>
-+                  {destination
-+                    ? "Ask about this group or check individual threads."
-+                    : "Ask across all your work or choose a branch."}
-+                </span>
++                <span>Ask Master across groups or check threads to focus your question.</span>
 +              )}
 +            </div>
 +            <form
 +              className="wo-ask"
 +              onSubmit={(e) => {
 +                e.preventDefault();
-+                stage(request, selected, destination);
++                stage(request);
 +              }}
 +            >
 +              <input
 +                ref={input}
 +                value={request}
-+                aria-label={"Ask " + (destination?.name ?? "Master")}
++                aria-label="Ask Master"
 +                placeholder={
 +                  activeSelection
 +                    ? "What changed? Move these, rename them, mark for review…"
-+                    : destination
-+                      ? "What needs my attention in this group?"
-+                      : "What needs my attention across all projects?"
++                    : "What needs my attention across all groups?"
 +                }
 +                onChange={(e) => setRequest(e.target.value)}
 +              />
-+              <div className="wo-route">
-+                <button
-+                  type="submit"
-+                  disabled={!master || !!missing || !!opening}
-+                  className="wo-action"
-+                >
-+                  <span>Draft in {destination?.name ?? "Master"}</span>
-+                  {!singleGroup ? <SendHorizontalIcon /> : null}
-+                </button>
-+                {singleGroup ? (
-+                  <label className="wo-route-picker">
-+                    <ChevronDownIcon />
-+                    <select
-+                      aria-label="Draft destination"
-+                      value={destination ? "group" : "master"}
-+                      onChange={(event) =>
-+                        setGlobalFor(event.target.value === "group" ? "" : singleGroup.id)
-+                      }
-+                    >
-+                      <option value="group">{singleGroup.name} overview</option>
-+                      <option value="master">Master</option>
-+                    </select>
-+                  </label>
-+                ) : null}
-+              </div>
++              <button
++                type="submit"
++                disabled={!master || !!missing || !!opening}
++                className="wo-action"
++              >
++                <span>Draft in Master</span>
++                <SendHorizontalIcon />
++              </button>
 +            </form>
 +            <div className="wo-suggestions">
 +              {(activeSelection
 +                ? ["Catch me up", "Compare", "Mark for review", "Move to…"]
-+                : [
-+                    destination ? "Catch me up" : "Daily briefing",
-+                    "What’s blocked?",
-+                    "What changed today?",
-+                  ]
++                : ["Daily briefing", "What’s blocked?", "What changed today?"]
 +              ).map((label, i) => (
 +                <button
 +                  key={label}
@@ -2328,17 +2284,11 @@ index 0000000000000000000000000000000000000000..824c2041ac14cea3423578d9bd9ea696
 +                            "Mark the selected threads for my review in Work Outline. Keep their T3 lifecycle unchanged.",
 +                            "Move these threads and their children to the group ",
 +                          ]
-+                        : destination
-+                          ? [
-+                              catchUp(destination),
-+                              "What’s blocked in this group? Link to the threads that need me. Read only.",
-+                              "What changed today in this group? Give me the highlights with links. Read only.",
-+                            ]
-+                          : [
-+                              "Give me a short daily briefing across groups and machines. Read only.",
-+                              "Which threads are blocked and why? Separate actual requests from unread replies. Read only.",
-+                              "What changed today across all my threads? Group updates by project. Read only.",
-+                            ]
++                        : [
++                            "Give me a short daily briefing across groups and machines. Read only.",
++                            "Which threads are blocked and why? Separate actual requests from unread replies. Read only.",
++                            "What changed today across all my threads? Group updates by project. Read only.",
++                          ]
 +                      )[i] ?? "",
 +                    );
 +                    input.current?.focus();
@@ -3221,10 +3171,10 @@ index 0000000000000000000000000000000000000000..b50a3b61b9209b89b4765dafea8c5e75
 +}
 diff --git a/apps/web/src/components/outline/masterDraft.test.ts b/apps/web/src/components/outline/masterDraft.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3e951cf58ad1450c0a55c58cb03a429d3b1d757b
+index 0000000000000000000000000000000000000000..5b298e222e03c3c55531593ba793cadcf08ce8e2
 --- /dev/null
 +++ b/apps/web/src/components/outline/masterDraft.test.ts
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,121 @@
 +import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 +import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 +import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -3253,24 +3203,21 @@ index 0000000000000000000000000000000000000000..3e951cf58ad1450c0a55c58cb03a429d
 +});
 +
 +describe("stageMasterDraft", () => {
-+  it("leaves edited overview text in place and links only the requested threads", () => {
++  it("keeps an edited overview separate when linking selected threads in Master", () => {
 +    const store = useComposerDraftStore.getState();
 +    const group = { id: "voice", name: "Voice" };
-+    const target = ref(master);
++    const target = ref(thread("mac", "overview"));
 +    seedOverview(target, group);
 +    expect(store.getComposerDraft(target)?.prompt).toBe(catchUp(group));
 +    const edited = "Here is some context I want to keep.";
 +    store.setPrompt(target, edited);
 +    seedOverview(target, group);
 +    expect(store.getComposerDraft(target)?.prompt).toBe(edited);
-+    stageMasterDraft(
-+      target,
-+      [thread("portal", "one"), thread("mac", "two")],
-+      "Compare these.",
-+      group,
-+    );
-+    const draft = store.getComposerDraft(target)!;
-+    expect(draft.prompt.startsWith(edited + "\n\nCompare these.")).toBe(true);
++    stageMasterDraft(master, [thread("portal", "one"), thread("mac", "two")], "Compare these.");
++    expect(store.getComposerDraft(target)?.prompt).toBe(edited);
++    expect(store.getComposerDraft(target)?.threadContexts).toEqual([]);
++    const draft = store.getComposerDraft(ref(master))!;
++    expect(draft.prompt.startsWith("Compare these.")).toBe(true);
 +    expect(draft.threadContexts.map((r) => [r.environmentId, r.threadId])).toEqual([
 +      ["portal", "one"],
 +      ["mac", "two"],
@@ -3351,32 +3298,23 @@ index 0000000000000000000000000000000000000000..3e951cf58ad1450c0a55c58cb03a429d
 +});
 diff --git a/apps/web/src/components/outline/masterDraft.ts b/apps/web/src/components/outline/masterDraft.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..fa5cf261fbd41eac59ca40f416d6867e36105a4a
+index 0000000000000000000000000000000000000000..4b20593fbfff35141582f51df2fa94e1f1bbf58a
 --- /dev/null
 +++ b/apps/web/src/components/outline/masterDraft.ts
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,64 @@
 +import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 +import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 +import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 +import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 +import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
 +
-+import {
-+  composerDraftHasNonPromptContent,
-+  composerDraftHasUserContent,
-+  useComposerDraftStore,
-+} from "../../composerDraftStore";
++import { composerDraftHasUserContent, useComposerDraftStore } from "../../composerDraftStore";
 +import { threadContextReference } from "../../lib/composerContextRecords";
 +import type { SidebarThreadSummary } from "../../types";
 +
 +export function catchUp(group: ThreadGroup): string {
 +  // oxlint-disable-next-line t3code/no-untranslated-copy -- User-editable starter for the outline.
 +  return `Catch me up on “${group.name}” using only the linked active chats. Give me three short bullets with links. What changed, what needs me, and what’s next? Read only.`;
-+}
-+
-+function previousStarter(group: ThreadGroup): string {
-+  // oxlint-disable-next-line t3code/no-untranslated-copy -- User-editable English instruction for the overview composer.
-+  return `Catch me up on “${group.name}” across linked machines. Read this group’s threads and give me three short bullets with links. What changed, what needs me, and what’s next? Read only.`;
 +}
 +
 +/** Only seed an empty conversation. Opening the overview never sends a message. */
@@ -3387,14 +3325,13 @@ index 0000000000000000000000000000000000000000..fa5cf261fbd41eac59ca40f416d6867e
 +  }
 +}
 +
-+/** Append to the destination's native draft. Keep existing text, links and uploads intact. */
++/** Append to the native Master draft. Keep existing text, links and uploads intact. */
 +export function stageMasterDraft(
-+  master: SidebarThreadSummary | ScopedThreadRef,
++  master: SidebarThreadSummary,
 +  targets: readonly SidebarThreadSummary[],
 +  instruction: string,
-+  group?: ThreadGroup,
 +): void {
-+  const masterRef = "threadId" in master ? master : scopeThreadRef(master.environmentId, master.id);
++  const masterRef = scopeThreadRef(master.environmentId, master.id);
 +  const store = useComposerDraftStore.getState();
 +  const draft = store.getComposerDraft(masterRef);
 +  const records = targets.map((target) =>
@@ -3422,15 +3359,7 @@ index 0000000000000000000000000000000000000000..fa5cf261fbd41eac59ca40f416d6867e
 +    formatInlineContextReference(threadContextReference(record)),
 +  );
 +  const addition = [request, ...references].join("\n");
-+  // A selection supersedes our untouched group starter. Never combine a narrower
-+  // request with a second request to read the whole group.
-+  const previous =
-+    group &&
-+    draft &&
-+    (draft.prompt === catchUp(group) || draft.prompt === previousStarter(group)) &&
-+    !composerDraftHasNonPromptContent(draft)
-+      ? ""
-+      : (draft?.prompt ?? "");
++  const previous = draft?.prompt ?? "";
 +
 +  // Suppress caret insertion: this request belongs at the end, including when
 +  // the master composer is already mounted or focused.
@@ -4079,10 +4008,10 @@ index 0000000000000000000000000000000000000000..f190eae6f59dc163c8ab6c419a125578
 +}
 diff --git a/apps/web/src/components/outline/outline.css b/apps/web/src/components/outline/outline.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..17f80c53bdb0e07949bba5b406813130d7c7d944
+index 0000000000000000000000000000000000000000..7ce001be8b14ff8f0ee183b7df495c5f9ff77d05
 --- /dev/null
 +++ b/apps/web/src/components/outline/outline.css
-@@ -0,0 +1,876 @@
+@@ -0,0 +1,840 @@
 +.wo-launch,
 +.wo-layout {
 +  --wo-muted: var(--muted-foreground);
@@ -4565,42 +4494,6 @@ index 0000000000000000000000000000000000000000..17f80c53bdb0e07949bba5b406813130
 +}
 +.wo-ask input {
 +  padding: 5px 0;
-+}
-+.wo-route {
-+  display: flex;
-+  align-items: stretch;
-+  min-width: 0;
-+  max-width: 55%;
-+  border-radius: 7px;
-+  background: var(--primary);
-+  color: var(--primary-foreground);
-+}
-+.wo-layout .wo-route .wo-action {
-+  flex: 1 1 auto;
-+}
-+.wo-route .wo-action span {
-+  overflow: hidden;
-+  text-overflow: ellipsis;
-+}
-+.wo-route-picker {
-+  display: grid;
-+  place-items: center;
-+  position: relative;
-+  width: 28px;
-+  flex-shrink: 0;
-+  border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-+}
-+.wo-route-picker select {
-+  position: absolute;
-+  inset: 0;
-+  width: 100%;
-+  height: 100%;
-+  opacity: 0;
-+  cursor: pointer;
-+}
-+.wo-route-picker:focus-within {
-+  outline: 2px solid var(--ring);
-+  border-radius: 5px;
 +}
 +.wo-layout .wo-action,
 +.wo-layout .wo-action:hover:not(:disabled) {
