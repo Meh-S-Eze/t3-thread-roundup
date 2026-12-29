@@ -1,65 +1,50 @@
 # Work Outline for T3 Code
 
-Keep your projects beside T3 chat. Pick one conversation as **Master** for questions across projects. Check threads from any group and choose **Draft in Master** to add a link to each one alongside your question.
+Keep a list of projects open beside your chat. Check conversations from different groups, choose **Ask about selection**, and ask one question about all of them in the **Global Coordinator**.
 
-**Preview 0.1.1** · For T3 Code desktop **0.1.18** · Unofficial, English outline controls
+[Download the v0.1.2 desktop preview](https://github.com/Meh-S-Eze/t3-work-outline/releases/tag/v0.1.2) · [Picture guide](docs/guide.md) · [Build from source](BUILD.md)
 
-![Two checked threads, one Master draft. Print layout and Export to web are checked in separate groups. Draft in Master puts both links under the question “What’s blocking the print and web releases?”](docs/master-draft.png)
+## Try it with two threads
 
-Here, **Print layout** belongs to **Field guide** and **Export to web** belongs to **Studio tools**. A dash beside each group means only some of its threads are selected. Pressing **Send** in Master posts one message there. The two linked chats receive no messages.
+1. Check **Trail map and route notes** and **Cover illustration** in this example. The bar at the bottom confirms two threads across two groups.
+2. Click **Ask about selection**. T3 opens your Global Coordinator on the right and adds both links to the draft. It keeps any text, files and links already there. The checks clear once the links are in place.
+3. Ask a question, remove either link if you like, then press **Send**. Nothing goes to the selected chats.
 
-[See the checked threads](docs/outline.png) · [See the draft in Master](docs/master-review.png) · Full-size screenshots (2048 × 1280) with fictional projects.
+[![Two checks in different groups and Ask about selection at the foot of the sidebar](docs/outline.png)](docs/outline.png)
 
-## Open a group or a thread
+[![The same two chats linked in an editable Global Coordinator draft](docs/selection.png)](docs/selection.png)
 
-Click a **group name** to open its overview on the right. Click a **thread title** to open that conversation. The checkboxes let you choose what to include while keeping the current chat open.
+## Install the preview
 
-![Field guide · Overview is open on the right while the sidebar holds a question for Master with two threads selected.](docs/outline.png)
+This build targets **T3 Code desktop 0.1.18**. Other versions are unverified. A custom frontend can access connected environments and run commands with your permissions. Use a build and folder you trust.
 
-In the [outline close-up](docs/outline-detail.png), the two bubbles beside **Field guide** mark the group overview. **Offline maps** is one of its seven conversations. The arrow beside it reveals three related threads.
+1. Download `Work-Outline-v0.1.2-t3-0.1.18.zip` from the [preview release](https://github.com/Meh-S-Eze/t3-work-outline/releases/tag/v0.1.2). You can [check its SHA-256](BUILD.md#release-checks) before extracting it.
+2. Extract the ZIP somewhere you can leave it. Open `START-HERE.html` for the offline guide.
+3. In T3 Code, choose **View → Use Custom Frontend…**. Select the extracted **dist** folder containing **index.html**. Read the trust prompt before choosing **Trust and Use**. The window reloads.
+4. Turn on **Settings → Labs → Thread groups** on the environments you plan to use. Arrange groups in **Threads**.
+5. Choose **Set up Global Coordinator**. Select an existing project chat and click **Use as Global Coordinator**. This client remembers that choice. The sliders button lets you change or disconnect it. Existing bindings, chat titles and history stay intact.
 
-The colored badges summarize activity below each heading. A blue **Unread** marks a reply to catch up on. Green **Working** marks a run in progress. Orange **Stopped** means a run ended early. A pin marks a pinned chat. The thin bar shows how the threads split across states, including quiet threads in gray.
+Choose the same coordinator on each client to share group chats. Moving it to another project does not migrate existing Group Coordinators. If a group reports a project mismatch, reconnect its original project. Restore archived coordinators in T3.
 
-## Try it
+**Switch back** with **Threads** at the top of the sidebar. **Work outline** returns to the tree. To unload the custom frontend entirely, use **View → Restore Bundled Frontend** before moving or deleting the folder. Keep your previous build if you want to return to it. After a T3 upgrade, restore the bundled frontend if you run into problems.
 
-1. Get `Work-Outline-v0.1.1-t3-0.1.18.zip` from [Releases](https://github.com/Meh-S-Eze/t3-work-outline/releases/tag/v0.1.1). Check its SHA-256 against `SHA256SUMS.txt`, then extract the ZIP somewhere you can leave it.
-2. In T3 Code desktop, choose **View → Use Custom Frontend… → Browse…**. Select the extracted `Work-Outline/dist` folder containing `index.html`.
-3. Review the trust prompt. Choose **Trust and Use** only if you trust this build and anyone who can edit that folder. A custom frontend can read your conversations, access connected environments and run commands with your permissions.
-4. Open a thread by title. Use **Threads** to reach the familiar sidebar and **Outline** to come back. You can start here without configuring anything else.
+## Pick the right conversation
 
-No separate server, account, build step or backend installation is needed for the release ZIP. To switch back, choose **View → Restore Bundled Frontend** before moving or deleting the folder. Your T3 conversations and any changes you made in them remain.
+- **One thread** opens when you click its title.
+- **One group** opens its Group Coordinator when you click the group name. The first click can create a chat in the Global Coordinator’s project using its model and permissions. A new coordinator starts with an editable catch-up question. The arrow beside the group just folds or expands the list.
+- **Across groups** you can open the Global Coordinator above the list or use **Ask about selection** to bring specific links with you. The same T3 composer handles every draft.
 
-## Ask Master or a group
+When sending in a Group Coordinator, checked chats in that group become links. With nothing checked, no links are added. Checks stay selected for follow-ups until cleared. An outside or unavailable selection shows a warning. **Skip for this message** keeps the checks for later. **Clear selection** removes them. Links you add directly take precedence.
 
-Turn on **Settings → Labs → Thread groups** on the relevant T3 environments. Use **Threads** to arrange real groups. Create a dedicated ordinary chat in a project on the machine you want to coordinate from. Pick its model and permissions deliberately. Use a project whose instructions make sense across your work.
+## Organize work
 
-Click **Set up Master**, find the chat by title, project or machine, and choose **Use as Master**. This saves three IDs on this client. Use the sliders beside **Master** to change or disconnect it. Disconnecting keeps your chats.
+- **All work** holds its order as activity changes. Search and filters narrow the visible rows. Checking a group or branch includes matching rows even when folded. Earlier checks stay selected across filters.
+- Click a dot to focus on a branch. In **All work**, clear the search and drag a row to the line between siblings to reorder it locally. **Show at group level** and **Restore nesting** change its placement on this client. Dropping a branch onto another group prepares a move request you can review before sending.
+- Use **Mark as read** or **More** for eligible read and pin actions. Those controls change T3 immediately. Right-click a title for its regular menu. **Settle group** includes the active Group Coordinator and active members, including rows hidden by a filter. Review the count first.
+- The [optional helper](work-outline/NOTES.md) stores project-specific review labels and parent choices. The outline reads optional private metadata from `work-outline/local.json` in the coordinator project. Basic navigation and chat work without it.
 
-![Choosing an existing project chat as Master](docs/master.png)
+## Keep in-app notifications visible
 
-- **Group names** open an overview when Master is connected. The first visit can create a real T3 chat in Master's project on its machine, using its model and permission settings. The starter is editable and waits for you to send it. Later visits reuse the overview.
-- **Checkboxes** choose which threads to link. Check an entire group, a branch, or individual threads across groups. A dash means part of a group or branch is selected.
-- **Draft in Master** or Enter in the sidebar always opens Master, even if you checked threads in just one group. Review your question and the selected links before you send.
-- **The chat on the right** follows the title you open. Click a group name and ask in its chat to include its active threads. Check threads in that group to narrow the question. Explicit thread links in your message take precedence. The agent needs access to the linked threads.
-- **Master** opens the single chat you chose. For a cross-project question, select the relevant threads first. A blank Master chat doesn't automatically have a copy of every conversation.
+In **Settings → General → Notifications**, turn on **Keep notifications visible until dismissed**. Automatic dismissal is the default. This client remembers the setting across reloads in both sidebar views. Use **×** to dismiss one popup or **Clear all** to dismiss the visible stack. Scroll to older items. Time-sensitive actions can expire and T3 can still remove a notification when its work is resolved. The switch leaves OS notifications alone.
 
-## Find your place
-
-Use the arrows to fold branches. Click a parent bullet to focus on its branch. Click a title to open the conversation. The outline starts at one third of the window. Drag the divider to save another width on this client, or double-click it to reset. **Fold all** clears the way to open just one group.
-
-In **All work**, clear the search and drag a chat to the blue line above or below a sibling. Its branch moves with it. This order and the fold state stay on the client. Moving between groups or changing a parent prepares a request for Master. Sending that request can change real T3 data.
-
-The outline uses T3's group membership and available thread relationships. It can't infer every relationship from chat text. [Optional personal notes and display parents](work-outline/NOTES.md) let a project add context without changing T3 history.
-
-## Limits and rollback
-
-- This build targets T3 Code **0.1.18**. Other versions are unverified. If a T3 update causes trouble, restore the bundled frontend and wait for a compatible build.
-- Pick the same Master on each client if you want to share overview chats. Moving Master to another project doesn't migrate existing overviews. If you see a project mismatch, reconnect the original Master project. Restore an archived overview in T3 before reopening it.
-- Work Outline reads the optional `work-outline/local.json` in the Master project. Treat it as private project data. The outline can read thread relationships across your connected environments. Normal T3 provider and tool permissions apply when you send a message.
-- Restoring the bundled frontend changes the interface. It leaves native chats, groups, sent messages, project files and client preferences in place.
-
-## Inspect the build
-
-[Build and test instructions](BUILD.md) · [Source patch](work-outline.patch) · [Upstream T3 Code](https://github.com/pingdotgg/t3code/tree/54edf6af83e72fefa86c2977afdd762b9075101c)
-
-Independent project. T3 Code is copyright 2026 T3 Tools Inc. The [upstream MIT notice](LICENSE.t3code.txt) is included. The release ZIP also contains the web build's third-party notices in `dist/third-party-licenses.json`.
+Independent project. T3 Code is copyright 2026 T3 Tools Inc. The [upstream MIT notice](LICENSE.t3code.txt) is included. The desktop ZIP includes the web build’s third-party notices in `dist/third-party-licenses.json`.
