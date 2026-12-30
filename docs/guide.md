@@ -8,6 +8,7 @@ The screenshots use fictional projects and chats. Open an image full size by cli
 - [Use selection actions](#use-selection-actions)
 - [Focus a branch](#focus-a-branch)
 - [Filter or search](#filter-or-search)
+- [Reorder groups](#reorder-groups)
 - [Review a Group Coordinator warning](#review-a-group-coordinator-warning)
 - [Move or reorder threads](#move-or-reorder-threads)
 - [Settle or reopen](#settle-or-reopen)
@@ -46,9 +47,21 @@ Click the dot beside a group or parent to see that branch on its own. The path a
 
 ## Filter or search
 
-Use the tabs and search to narrow the visible outline. **All work** shows the complete active list in its saved order. Clear the search and return to **All work** to see the full outline again.
+Use the tabs and search to narrow the visible outline. **All work** shows the complete active list in its saved order. Clear the search and return to the unfiltered top-level **All work** view to see the full outline again.
 
 [![A filtered or searched outline](filters.png)](filters.png)
+
+## Reorder groups
+
+1. Return to the top of the outline, select **All work** and clear search.
+2. Drag a group name over the top or bottom half of another heading. The blue line shows where it will land.
+3. Release to move the entire group. If you drop over a chat, your group lands after all the chats in that group.
+
+Here, **Studio** will land between **Field guide** and **Publication**. Both checked threads will stay checked.
+
+You can move pinned groups among pinned groups and unpinned groups among unpinned groups. Work Outline remembers the order on this device. Other devices and the **Threads** sidebar keep their own order. A click on a group name still opens its Group Coordinator.
+
+[![Studio being dragged below the expanded Field guide group. A blue line marks the spot above Publication.](reorder.png)](reorder.png)
 
 ## Review a Group Coordinator warning
 

@@ -8,7 +8,7 @@ import { auditTree } from './audit.mjs';
 
 export const upstream = '54edf6af83e72fefa86c2977afdd762b9075101c';
 export const t3Version = '0.1.18';
-export const version = '0.1.2';
+export const version = '0.1.3';
 const patch = fileURLToPath(new URL('./work-outline.patch', import.meta.url));
 
 export function buildEnvironment(base) {

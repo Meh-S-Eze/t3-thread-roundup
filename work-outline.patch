@@ -2156,10 +2156,10 @@ index 0000000000000000000000000000000000000000..eaf62eca2eae2c92f16bc4d0513f6bdb
 +}
 diff --git a/apps/web/src/components/outline/WorkOutline.browser.test.tsx b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d78d0239c081b21fdc40d29e28ee4aac87ab560
+index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a1375d87d664
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
-@@ -0,0 +1,963 @@
+@@ -0,0 +1,1112 @@
 +import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 +import { EnvironmentId, ThreadId, ProjectId, RunId } from "@t3tools/contracts/baseSchemas";
 +import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -2334,6 +2334,155 @@ index 0000000000000000000000000000000000000000..2d78d0239c081b21fdc40d29e28ee4aa
 +  await button("Expand Voice work").click();
 +  expect(order()).toEqual([lead.title, dashboard.title, child.title, speech.title]);
 +  window.localStorage.removeItem(siblingOrderKey);
++});
++
++it("reorders expanded and collapsed groups without disturbing their contents, and restores the order after rename", async () => {
++  const { props, lead, child, remote, openThread } = setup();
++  const sibling = { ...child, id: ThreadId.make("sibling"), title: "Second child" };
++  const panel = (active: typeof props.active, key: string) => (
++    <>
++      <style>{appCss}</style>
++      <OutlinePanel key={key} {...props} active={active} current={null} docked />
++    </>
++  );
++  localStorage.setItem(
++    siblingOrderKey,
++    JSON.stringify({ $groups: ["group/Studio", "group/offline", "group/Design"] }),
++  );
++  localStorage.setItem(
++    "t3:work-outline:dock-expanded:v1",
++    JSON.stringify(["group/Studio", keyFor(lead)]),
++  );
++  await using screen = await render(panel([lead, child, sibling, remote], "first"));
++  const groups = () =>
++    Array.from(screen.container.querySelectorAll(".wo-group .wo-title"), (el) => el.textContent);
++  const threads = () =>
++    Array.from(screen.container.querySelectorAll(".wo-thread .wo-title"), (el) => el.textContent);
++  const checked = page.getByRole("checkbox", { name: "Select " + child.title, exact: true });
++  await checked.click();
++  expect(groups()).toEqual(["Studio", "Design"]);
++  expect(threads()).toEqual([lead.title, child.title, sibling.title]);
++  await userEvent.dragAndDrop(button("Studio"), button("Design"));
++  await vi.waitFor(() => expect(groups()).toEqual(["Design", "Studio"]));
++  expect(threads()).toEqual([lead.title, child.title, sibling.title]);
++  await expect.element(checked).toHaveAttribute("aria-checked", "true");
++  await expect.element(button("Fold Studio")).toHaveAttribute("aria-expanded", "true");
++  await expect.element(button("Expand Design")).toHaveAttribute("aria-expanded", "false");
++  expect(openThread).not.toHaveBeenCalled();
++  await vi.waitFor(() =>
++    expect(JSON.parse(localStorage.getItem(siblingOrderKey)!).$groups).toEqual([
++      "group/offline",
++      "group/Design",
++      "group/Studio",
++    ]),
++  );
++  const renamed = { ...remote, group: { ...remote.group!, name: "Renamed Design" } };
++  await screen.rerender(panel([lead, child, sibling, renamed], "reopened"));
++  expect(groups()).toEqual(["Renamed Design", "Studio"]);
++  await userEvent.dragAndDrop(button("Studio"), button("Renamed Design"));
++  await vi.waitFor(() => expect(groups()).toEqual(["Studio", "Renamed Design"]));
++  expect(openThread).not.toHaveBeenCalled();
++  localStorage.removeItem(siblingOrderKey);
++  localStorage.removeItem("t3:work-outline:dock-expanded:v1");
++});
++
++it("orders pinned groups separately and drops over an expanded group’s last chat without nesting", async () => {
++  const { props, lead, remote, openThread } = setup();
++  const plain = {
++    ...lead,
++    id: ThreadId.make("plan"),
++    title: "Itinerary",
++    group: { id: "trip", name: "Trip" },
++  };
++  const baseline = ["group/trip", "group/Studio", "group/Design"];
++  localStorage.setItem(siblingOrderKey, JSON.stringify({ $groups: baseline }));
++  localStorage.setItem("t3:work-outline:dock-expanded:v1", JSON.stringify(["group/Design"]));
++  const setPin = vi.fn();
++  const panel = (pinnedAt: string | null) => (
++    <OutlinePanel
++      {...props}
++      active={[{ ...lead, pinnedAt }, { ...remote, pinnedAt }, plain]}
++      setPin={setPin}
++      current={null}
++      docked
++    />
++  );
++  await using screen = await render(panel("2026-01-05T12:00:00.000Z"));
++  const groups = () =>
++    Array.from(screen.container.querySelectorAll(".wo-group .wo-title"), (el) => el.textContent);
++  expect(groups()).toEqual(["Studio", "Design", "Trip"]);
++  await userEvent.dragAndDrop(button("Trip"), button("Studio"));
++  expect(groups()).toEqual(["Studio", "Design", "Trip"]);
++  await userEvent.dragAndDrop(button("Studio"), button(remote.title));
++  await expect.poll(groups).toEqual(["Design", "Studio", "Trip"]);
++  expect(JSON.parse(localStorage.getItem(siblingOrderKey)!)).toMatchObject({
++    $groups: baseline,
++    $pinnedGroups: ["group/Design", "group/Studio"],
++  });
++  expect(screen.container.querySelector(".wo-plan")).toBeNull();
++  expect(setPin).not.toHaveBeenCalled();
++  expect(openThread).not.toHaveBeenCalled();
++  await screen.rerender(panel(null));
++  expect(groups()).toEqual(["Trip", "Studio", "Design"]);
++  localStorage.removeItem(siblingOrderKey);
++  localStorage.removeItem("t3:work-outline:dock-expanded:v1");
++});
++
++it("marks a group insertion after its whole subtree, cancels without navigation, and disables dragging in narrowed views", async () => {
++  const { props, lead, child, remote, master, openThread } = setup();
++  const chat = makeThreadFixture({
++    id: groupChatId(lead.group!.id),
++    environmentId: master.environmentId,
++    projectId: master.projectId,
++    title: "Studio overview",
++    group: lead.group,
++  });
++  localStorage.setItem(
++    siblingOrderKey,
++    JSON.stringify({ $groups: ["group/Design", "group/Studio"] }),
++  );
++  localStorage.setItem(
++    "t3:work-outline:dock-expanded:v1",
++    JSON.stringify(["group/Studio", keyFor(lead)]),
++  );
++  await using screen = await render(
++    <OutlinePanel {...props} active={[lead, child, remote, chat]} current={null} docked />,
++  );
++  const row = (name: string) => button(name).element().closest<HTMLElement>(".wo-row")!;
++  const source = row("Design");
++  const target = row("Studio");
++  const transfer = new DataTransfer();
++  const rect = target.getBoundingClientRect();
++  source.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: transfer }));
++  target.dispatchEvent(
++    new DragEvent("dragover", {
++      bubbles: true,
++      cancelable: true,
++      dataTransfer: transfer,
++      clientY: rect.top + rect.height / 2,
++    }),
++  );
++  await vi.waitFor(() =>
++    expect(target.closest("li")?.classList.contains("wo-insert-after")).toBe(true),
++  );
++  expect(target.closest("li")?.querySelector(".wo-thread")).not.toBeNull();
++  source.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: transfer }));
++  await vi.waitFor(() => expect(screen.container.querySelector(".wo-insert-after")).toBeNull());
++  expect(JSON.parse(localStorage.getItem(siblingOrderKey)!).$groups).toEqual([
++    "group/Design",
++    "group/Studio",
++  ]);
++  expect(openThread).not.toHaveBeenCalled();
++  await button("Studio").click();
++  expect(openThread).toHaveBeenCalledExactlyOnceWith(scopeThreadRef(chat.environmentId, chat.id));
++  const filter = page.getByRole("textbox", { name: "Filter work outline" });
++  await filter.fill("Studio");
++  expect(row("Studio").draggable).toBe(false);
++  await filter.fill("");
++  await page.getByRole("button", { name: /^Needs me/ }).click();
++  expect(row("Studio").draggable).toBe(false);
++  localStorage.removeItem(siblingOrderKey);
++  localStorage.removeItem("t3:work-outline:dock-expanded:v1");
 +});
 +
 +it("keeps the full outline stable through activity, filtering and new arrivals", async () => {
@@ -3125,10 +3274,10 @@ index 0000000000000000000000000000000000000000..2d78d0239c081b21fdc40d29e28ee4aa
 +});
 diff --git a/apps/web/src/components/outline/WorkOutline.tsx b/apps/web/src/components/outline/WorkOutline.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352da4d7278
+index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c40d71fd2
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.tsx
-@@ -0,0 +1,1335 @@
+@@ -0,0 +1,1374 @@
 +/* oxlint-disable shadcn/no-unknown-classes -- All wo- selectors are defined in the adjacent scoped CSS asset. */
 +/* oxlint-disable t3code/no-untranslated-copy -- English-only extension, kept out of the upstream product catalogs. */
 +import type { ComponentPropsWithoutRef } from "react";
@@ -3162,6 +3311,7 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +  ChevronsUpDownIcon,
 +  CircleCheckIcon,
 +  FolderIcon,
++  GripVerticalIcon,
 +  LoaderCircleIcon,
 +  ListTreeIcon,
 +  MessagesSquareIcon,
@@ -3541,7 +3691,10 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +    : null;
 +  const scroller = useRef<HTMLDivElement>(null);
 +  const drag = useRef("");
-+  const [drop, setDrop] = useState<null | { key: string; side: "before" | "after" | "move" }>(null);
++  const [drop, setDrop] = useState<null | {
++    key: string;
++    side: "before" | "after" | "move" | "pinned";
++  }>(null);
 +  const visited = useUiStateStore((s) => s.threadLastVisitedAtById);
 +  const includeParked = lens === "settled" || lens === "snoozed" || lens === "review";
 +  const threads = [...active, ...(includeParked ? [...snoozed, ...settled] : [])].filter(
@@ -3592,7 +3745,11 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +      ),
 +    ]),
 +  );
-+  const { rank, applyGroupOrder, applyOrder, reorder } = useSiblingOrder(allRows, rows);
++  const { rank, applyGroupOrder, applyOrder, reorder, reorderGroup, groupPins } = useSiblingOrder(
++    allRows,
++    rows,
++    lens,
++  );
 +  const { atGroupLevel, setGroupLevel } = useGroupLevel();
 +  const shown = allRows.filter((r) => visibleIn(r, lens));
 +  const { groups, byKey } = buildOutline(shown, applyOrder, rank, atGroupLevel);
@@ -3629,7 +3786,7 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +      byKey.set(key, group);
 +    }
 +  }
-+  applyGroupOrder(groups, lens);
++  applyGroupOrder(groups);
 +  const focusBranch = byKey.get(focus);
 +  const focused = focusBranch && focusBranch.children.length > 0 ? focusBranch : undefined;
 +  // Ignore search here: a temporarily empty search must not eject the current branch.
@@ -3911,14 +4068,28 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +      run: () => place(branch.key, scope, !atTop),
 +    };
 +  }
-+  function dropTarget(event: DragEvent<HTMLDivElement>, target: Branch) {
++  const canArrange = !query && lens === "all";
++  const canArrangeGroups = canArrange && !focused && groups.length > 1;
++  // Only the heading starts a group drag. A drop anywhere in an expanded subtree
++  // bubbles to the root item, whose bottom edge follows its last visible child.
++  function dropTarget(event: DragEvent<HTMLLIElement>, target: Branch) {
 +    const from = byKey.get(drag.current);
-+    if (!from?.row || from === target || target.kind === "topic" || query || lens !== "all")
++    const heading = event.currentTarget.firstElementChild;
++    if (!from || from === target || !canArrange || !heading) return null;
++    const rect = heading.getBoundingClientRect();
++    const fraction = (event.clientY - rect.top) / rect.height;
++    if (from.kind === "group") {
++      if (!canArrangeGroups || target.kind !== "group") return null;
++      if (groupPins.has(from.key) !== groupPins.has(target.key))
++        return { from, side: "pinned" } as const;
++      const side = insertionSide(from, target, fraction, groups);
++      return side && { from, side };
++    }
++    if (!from.row || target.kind === "topic" || !heading.contains(event.target as Node))
 +      return null;
 +    if (crossesPinBoundary(from, target)) return null;
 +    if (target.key === "group/" + from.row.group && from.parent === target) return null;
-+    const rect = event.currentTarget.getBoundingClientRect();
-+    const side = insertionSide(from, target, (event.clientY - rect.top) / rect.height);
++    const side = insertionSide(from, target, fraction);
 +    return { from, side: side ?? "move" } as const;
 +  }
 +  function actionProps(branch: Branch) {
@@ -3954,12 +4125,70 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +    const pending = group && group.id === opening;
 +    const keys = filterKeys(b);
 +    const selection = keys.length > 0 && keys.every((k) => picked.has(k));
++    const dragGroup = b.kind === "group" && canArrangeGroups;
++    const draggable = dragGroup || (!!row && canArrange);
++    const handlesDrag = () =>
++      !!drag.current && (b.kind === "group" || byKey.get(drag.current)?.kind !== "group");
 +    return (
 +      <li
 +        key={b.key}
 +        className={
-+          drop?.key === b.key && drop.side !== "move" ? `wo-insert-${drop.side}` : undefined
++          drop?.key === b.key && (drop.side === "before" || drop.side === "after")
++            ? `wo-insert-${drop.side}`
++            : undefined
 +        }
++        onDragOver={(e) => {
++          if (!handlesDrag()) return;
++          e.stopPropagation();
++          const slot = dropTarget(e, b);
++          if (!slot) {
++            setDrop(null);
++            return;
++          }
++          e.preventDefault();
++          e.dataTransfer.dropEffect = slot.side === "pinned" ? "none" : "move";
++          setDrop((previous) =>
++            previous?.key === b.key && previous.side === slot.side
++              ? previous
++              : { key: b.key, side: slot.side },
++          );
++        }}
++        onDragLeave={(e) => {
++          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
++            setDrop((previous) => (previous?.key === b.key ? null : previous));
++          }
++        }}
++        onDrop={(e) => {
++          if (!handlesDrag()) return;
++          e.stopPropagation();
++          e.preventDefault();
++          const slot = dropTarget(e, b);
++          drag.current = "";
++          setDrop(null);
++          if (!slot || slot.side === "pinned") return;
++          const { from, side } = slot;
++          if (from.row && b.key === "group/" + from.row.group) {
++            placementAction(from)?.run();
++            return;
++          }
++          if (side !== "move") {
++            try {
++              if (from.kind === "group") reorderGroup(groups, from, b, side);
++              else reorder(from, b, side);
++              setMoving(null);
++              setProblem("");
++            } catch (error) {
++              setProblem(error instanceof Error ? error.message : "Couldn’t save the order.");
++            }
++            return;
++          }
++          if (b.row && descendants(from).includes(b.row.key)) {
++            setProblem("That would put the branch inside itself.");
++            return;
++          }
++          setProblem("");
++          setMoving({ source: from.key, target: b.key });
++        }}
 +      >
 +        <ActionRow
 +          {...actions}
@@ -3971,9 +4200,9 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +            (selection ? " selected" : "") +
 +            (drop?.key === b.key && drop.side === "move" ? " drop" : "")
 +          }
-+          draggable={!!row && !query && lens === "all"}
++          draggable={draggable}
 +          onDragStart={(e) => {
-+            if (!row || query || lens !== "all") return;
++            if (!draggable) return;
 +            drag.current = b.key;
 +            setDrop(null);
 +            e.dataTransfer.effectAllowed = "move";
@@ -3982,56 +4211,6 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +          onDragEnd={() => {
 +            drag.current = "";
 +            setDrop(null);
-+          }}
-+          onDragOver={(e) => {
-+            const slot = dropTarget(e, b);
-+            if (!slot) {
-+              setDrop(null);
-+              return;
-+            }
-+            e.preventDefault();
-+            e.dataTransfer.dropEffect = "move";
-+            setDrop((previous) =>
-+              previous?.key === b.key && previous.side === slot.side
-+                ? previous
-+                : { key: b.key, side: slot.side },
-+            );
-+          }}
-+          onDragLeave={(e) => {
-+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-+              setDrop((previous) => (previous?.key === b.key ? null : previous));
-+            }
-+          }}
-+          onDrop={(e) => {
-+            if (!drag.current) return;
-+            e.preventDefault();
-+            const slot = dropTarget(e, b);
-+            drag.current = "";
-+            setDrop(null);
-+            if (!slot) return;
-+            const { from, side } = slot;
-+            if (from.row && b.key === "group/" + from.row.group) {
-+              placementAction(from)?.run();
-+              return;
-+            }
-+            if (side !== "move") {
-+              try {
-+                reorder(from, b, side);
-+                setMoving(null);
-+                setProblem("");
-+              } catch (error) {
-+                setProblem(
-+                  error instanceof Error ? error.message : "Couldn’t reorder these threads.",
-+                );
-+              }
-+              return;
-+            }
-+            if (b.row && descendants(from).includes(b.row.key)) {
-+              setProblem("That would put the branch inside itself.");
-+              return;
-+            }
-+            setProblem("");
-+            setMoving({ source: from.key, target: b.key });
 +          }}
 +        >
 +          {children.length ? (
@@ -4068,7 +4247,10 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +                    " · " +
 +                    (labels.get(row.thread.environmentId) ?? "Linked machine")
 +                  : group
-+                    ? "Open " + b.title + " · Group Coordinator"
++                    ? "Open " +
++                      b.title +
++                      " · Group Coordinator" +
++                      (dragGroup ? " · Drag to reorder" : "")
 +                    : (b.kind === "topic" ? "Custom label in Work Outline" : "Ungrouped threads") +
 +                      (isOpen ? " · Click to fold" : " · Click to expand")
 +              }
@@ -4081,7 +4263,8 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +                    row
 +                      ? "Open chat on " + (labels.get(row.thread.environmentId) ?? "Linked machine")
 +                      : group
-+                        ? "Open the Group Coordinator"
++                        ? "Open the Group Coordinator" +
++                          (dragGroup ? ". Drag to reorder this group." : "")
 +                        : b.kind === "topic"
 +                          ? "Custom label in Work Outline. Click to fold or expand."
 +                          : "Click to fold or expand ungrouped threads."
@@ -4104,6 +4287,7 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +                  ) : (
 +                    <FolderIcon className="wo-folder-icon" aria-hidden="true" />
 +                  )}
++                  {dragGroup ? <GripVerticalIcon className="wo-grip" aria-hidden="true" /> : null}
 +                  {pinned ? <PinIcon className="wo-pin" aria-hidden="true" /> : null}
 +                </button>
 +              }
@@ -4205,7 +4389,11 @@ index 0000000000000000000000000000000000000000..aa2f32f87dec8a945c18275edf607352
 +                      branches.some((branch) => branch.key === "group/" + overview.group),
 +                    ),
 +                  ) + " matching threads"
-+                : "Click a group name to open its Group Coordinator."}
++                : drop?.side === "pinned"
++                  ? "Pinned groups stay above other groups."
++                  : canArrangeGroups
++                    ? "Click a group to open its coordinator. Drag to reorder."
++                    : "Click a group name to open its Group Coordinator."}
 +          </span>
 +        )}
 +        {!query && branches.some((b) => b.children.length > 0) ? (
@@ -6809,10 +6997,10 @@ index 0000000000000000000000000000000000000000..99e0270246348a82fcf706556a506aec
 +}
 diff --git a/apps/web/src/components/outline/model.test.ts b/apps/web/src/components/outline/model.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..29e2a5c0825eb888e887504b504e6ec83cabd350
+index 0000000000000000000000000000000000000000..11f859846faebb6cef809458c43959a6625c51e1
 --- /dev/null
 +++ b/apps/web/src/components/outline/model.test.ts
-@@ -0,0 +1,387 @@
+@@ -0,0 +1,393 @@
 +import { describe, expect, it } from "vite-plus/test";
 +import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 +import { makeThreadFixture } from "../../test-fixtures";
@@ -6820,7 +7008,7 @@ index 0000000000000000000000000000000000000000..29e2a5c0825eb888e887504b504e6ec8
 +import {
 +  applySiblingOrder,
 +  crossesPinBoundary,
-+  groupPositions,
++  groupOrder,
 +  insertionSide,
 +  moveSibling,
 +  rememberRows,
@@ -6972,7 +7160,7 @@ index 0000000000000000000000000000000000000000..29e2a5c0825eb888e887504b504e6ec8
 +    const coordinator = row("coordinator", undefined, "alpha", "portal");
 +    const saved = ["group/alpha", "group/beta", "group/gamma"];
 +    const order = (rows: (typeof a)[]) => [
-+      ...groupPositions(saved, [...rows, coordinator], "all").keys(),
++      ...groupOrder(saved, [...rows, coordinator], "all").positions.keys(),
 +    ];
 +    expect(order([pinned(c), pinned(b), a])).toEqual(["group/gamma", "group/beta", "group/alpha"]);
 +    expect(order([pinned(c), { ...pinned(b), unread: true }, a])).toEqual([
@@ -6982,21 +7170,23 @@ index 0000000000000000000000000000000000000000..29e2a5c0825eb888e887504b504e6ec8
 +    ]);
 +    expect(order([c, b, a])).toEqual(saved);
 +    expect([
-+      ...groupPositions([...saved, "group/"], [pinned({ ...a, group: "" }), b, c], "all").keys(),
++      ...groupOrder(
++        [...saved, "group/"],
++        [pinned({ ...a, group: "" }), b, c],
++        "all",
++      ).positions.keys(),
 +    ]).toEqual([...saved, "group/"]);
 +    for (const lens of ["review", "needs"] as const) {
 +      const active = { ...pinned(c), [lens]: false };
 +      const parked = { ...c, shelf: "settled" as const, [lens]: true };
-+      expect([...groupPositions(saved, [active, parked, a], lens).keys()]).toEqual(saved);
-+      expect([...groupPositions(saved, [{ ...active, [lens]: true }, a], lens).keys()][0]).toBe(
-+        "group/gamma",
-+      );
++      expect([...groupOrder(saved, [active, parked, a], lens).positions.keys()]).toEqual(saved);
++      expect(
++        [...groupOrder(saved, [{ ...active, [lens]: true }, a], lens).positions.keys()][0],
++      ).toBe("group/gamma");
 +    }
-+    expect([...groupPositions(saved, [pinned(coordinator), pinned(c), b], "all").keys()]).toEqual([
-+      "group/alpha",
-+      "group/gamma",
-+      "group/beta",
-+    ]);
++    expect([
++      ...groupOrder(saved, [pinned(coordinator), pinned(c), b], "all").positions.keys(),
++    ]).toEqual(["group/alpha", "group/gamma", "group/beta"]);
 +    expect(
 +      order([{ ...pinned(c), shelf: "snoozed" }, { ...pinned(b), shelf: "settled" }, a]),
 +    ).toEqual(saved);
@@ -7005,13 +7195,17 @@ index 0000000000000000000000000000000000000000..29e2a5c0825eb888e887504b504e6ec8
 +      order([{ ...archived, thread: { ...archived.thread, archivedAt: now.toISOString() } }, a]),
 +    ).toEqual(saved);
 +    expect([
-+      ...groupPositions(saved, [c, a, pinned(b), pinned(coordinator)], "all").keys(),
++      ...groupOrder(saved, [c, a, pinned(b), pinned(coordinator)], "all").positions.keys(),
 +    ]).toEqual(saved);
 +    expect([
-+      ...groupPositions(saved, [c, pinned(b), a, pinned(coordinator)], "all").keys(),
++      ...groupOrder(saved, [c, pinned(b), a, pinned(coordinator)], "all").positions.keys(),
 +    ]).toEqual(["group/beta", "group/alpha", "group/gamma"]);
-+    expect([...groupPositions(saved, [pinned(c), coordinator], "settled").keys()]).toEqual(saved);
-+    expect([...groupPositions(saved, [pinned(c), coordinator], "snoozed").keys()]).toEqual(saved);
++    expect([...groupOrder(saved, [pinned(c), coordinator], "settled").positions.keys()]).toEqual(
++      saved,
++    );
++    expect([...groupOrder(saved, [pinned(c), coordinator], "snoozed").positions.keys()]).toEqual(
++      saved,
++    );
 +  });
 +  it("keeps new arrivals after known threads through reconnects, regrouping and nested topics", () => {
 +    const a = row("a");
@@ -7470,10 +7664,10 @@ index 0000000000000000000000000000000000000000..20664e575bf794b954d132ddd50d5fcf
 +}
 diff --git a/apps/web/src/components/outline/outline.css b/apps/web/src/components/outline/outline.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1b65fe7b42d549084bb96243e6a26fc34e5f1fc
+index 0000000000000000000000000000000000000000..fb2ad2c8528bc89052c1e085641182666847afb1
 --- /dev/null
 +++ b/apps/web/src/components/outline/outline.css
-@@ -0,0 +1,937 @@
+@@ -0,0 +1,948 @@
 +.wo-launch,
 +.wo-layout {
 +  --wo-muted: var(--muted-foreground);
@@ -7729,8 +7923,19 @@ index 0000000000000000000000000000000000000000..e1b65fe7b42d549084bb96243e6a26fc
 +.wo-row.drop {
 +  box-shadow: inset 0 0 0 1px var(--wo-blue);
 +}
++.wo-group[draggable="true"],
++.wo-group[draggable="true"] .wo-title,
 +.wo-row[draggable="true"] .wo-dot {
 +  cursor: grab;
++}
++.wo-layout .wo-title .wo-grip {
++  width: 13px;
++  height: 15px;
++  opacity: 0.55;
++}
++.wo-group:is(:hover, :focus-within) .wo-grip {
++  opacity: 1;
++  color: var(--wo-blue);
 +}
 +.wo-fold,
 +.wo-dot,
@@ -9133,10 +9338,10 @@ index 0000000000000000000000000000000000000000..d9cfda5a93e74e3e4148733037e7b6ea
 +}
 diff --git a/apps/web/src/components/outline/siblingOrder.ts b/apps/web/src/components/outline/siblingOrder.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bfe3005e90
+index 0000000000000000000000000000000000000000..4cfa380fb74a739275491f603d2422bef583f182
 --- /dev/null
 +++ b/apps/web/src/components/outline/siblingOrder.ts
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,218 @@
 +import * as Schema from "effect/Schema";
 +import { useEffect } from "react";
 +import {
@@ -9168,7 +9373,8 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +  );
 +}
 +
-+function siblingsOf(from: Branch, to: Branch) {
++function siblingsOf(from: Branch, to: Branch, groups?: readonly Branch[]) {
++  if (from.kind === "group" && to.kind === "group" && from !== to) return groups;
 +  if (
 +    !from.row ||
 +    !to.row ||
@@ -9180,8 +9386,13 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +  return from.parent?.children;
 +}
 +
-+export function insertionSide(from: Branch, to: Branch, fraction: number): Side | null {
-+  const siblings = siblingsOf(from, to);
++export function insertionSide(
++  from: Branch,
++  to: Branch,
++  fraction: number,
++  groups?: readonly Branch[],
++): Side | null {
++  const siblings = siblingsOf(from, to, groups);
 +  if (!siblings) return null;
 +  if (fraction < 0.4) return "before";
 +  if (fraction > 0.6) return "after";
@@ -9215,14 +9426,15 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +  to: Branch,
 +  side: Side,
 +  baseline?: ReadonlyMap<string, number>,
++  groups?: readonly Branch[],
 +) {
-+  const siblings = siblingsOf(from, to);
++  const siblings = siblingsOf(from, to, groups);
 +  if (!siblings) return null;
 +  const start = siblings.indexOf(from);
 +  const end = siblings.indexOf(to);
 +  const slot = side === "before" ? end : end + 1;
 +  if (start < 0 || end < 0 || slot === start || slot === start + 1) return null;
-+  // Keep the positions of temporarily absent chats (e.g. a disconnected machine).
++  // Keep temporarily absent groups and chats (e.g. a disconnected machine).
 +  const keys = new Set(saved);
 +  // A first drag must not commit the temporary positions of unrelated pins.
 +  const original = baseline
@@ -9259,12 +9471,13 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +  return { ...saved, $threads: [...threads], $groups: [...groups] };
 +}
 +
-+export function groupPositions(
++export function groupOrder(
 +  saved: readonly string[] | undefined,
 +  members: readonly Row[],
 +  lens: Lens,
++  pinKeys?: readonly string[],
 +) {
-+  const keys = new Set<string>();
++  const nativePins = new Set<string>();
 +  if (lens !== "settled" && lens !== "snoozed") {
 +    // Even an unpinned member may be first in a native pinned group. Follow that
 +    // list, using actual pin flags solely to decide which groups belong there.
@@ -9284,14 +9497,17 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +        pinned.has(row.group) &&
 +        (!visibleActive || visibleActive.has(row.group))
 +      )
-+        keys.add("group/" + row.group);
++        nativePins.add("group/" + row.group);
 +    }
 +  }
-+  for (const key of saved ?? []) keys.add(key);
-+  return new Map([...keys].map((key, i) => [key, i]));
++  // A saved order can rank current pins, never promote an unpinned group.
++  const pins = new Set(pinKeys?.filter((key) => nativePins.has(key)));
++  for (const key of nativePins) pins.add(key);
++  const keys = new Set([...pins, ...(saved ?? [])]);
++  return { pins, positions: new Map([...keys].map((key, i) => [key, i])) };
 +}
 +
-+export function useSiblingOrder(rows: readonly Row[], members: readonly Row[]) {
++export function useSiblingOrder(rows: readonly Row[], members: readonly Row[], lens: Lens) {
 +  const [orders, setOrders] = useLocalStorage(siblingOrderKey, {}, Orders);
 +  const nextOrder = rememberRows(orders, rows, members);
 +  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Save only unseen IDs, independent of filters and status changes.
@@ -9306,20 +9522,15 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +    );
 +  }, [nextOrder, orders, rows, members]);
 +  const rank = new Map(nextOrder.$threads?.map((key, i) => [key, i]));
-+  function applyGroupOrder(groups: Branch[], lens: Lens = "all") {
-+    const positions = groupPositions(nextOrder.$groups, members, lens);
++  const { pins, positions } = groupOrder(nextOrder.$groups, members, lens, nextOrder.$pinnedGroups);
++  function applyGroupOrder(groups: Branch[]) {
 +    groups.sort((a, b) => (positions.get(a.key) ?? Infinity) - (positions.get(b.key) ?? Infinity));
 +  }
 +  const nativePins = new Map(rows.filter(activePin).map((row, i) => [row.key, i]));
 +  function applyOrder(parent: Branch) {
 +    applySiblingOrder(parent, orders[parent.key], nativePins, orders["$pins/" + parent.key]);
 +  }
-+  function reorder(from: Branch, to: Branch, side: Side) {
-+    const parent = from.parent;
-+    if (!parent) return;
-+    const pinned = activePin(from.row);
-+    const key = pinned ? "$pins/" + parent.key : parent.key;
-+    const next = moveSibling(orders[key] ?? [], from, to, side, pinned ? nativePins : rank);
++  function save(key: string, next: string[] | null) {
 +    if (!next) return;
 +    setOrders((previous) => ({ ...previous, [key]: next }));
 +    // The shared hook absorbs storage errors. Do not report a rejected drop as saved.
@@ -9331,7 +9542,23 @@ index 0000000000000000000000000000000000000000..60c60b3953dd5346f38136df6df541bf
 +    }
 +    throw new Error("Couldn’t save the order. Check this browser’s local storage.");
 +  }
-+  return { rank, applyGroupOrder, applyOrder, reorder };
++  function reorder(from: Branch, to: Branch, side: Side) {
++    const parent = from.parent;
++    if (!parent) return;
++    const pinned = activePin(from.row);
++    const key = pinned ? "$pins/" + parent.key : parent.key;
++    save(key, moveSibling(orders[key] ?? [], from, to, side, pinned ? nativePins : rank));
++  }
++  function reorderGroup(groups: Branch[], from: Branch, to: Branch, side: Side) {
++    if (lens !== "all" || from.kind !== "group" || to.kind !== "group") return;
++    const pinned = pins.has(from.key);
++    if (pinned !== pins.has(to.key)) return;
++    const key = pinned ? "$pinnedGroups" : "$groups";
++    // Unpin restores the original position in $groups. Preserve hidden IDs in both lists.
++    const peers = groups.filter((group) => pins.has(group.key) === pinned);
++    save(key, moveSibling(nextOrder[key] ?? [], from, to, side, undefined, peers));
++  }
++  return { rank, applyGroupOrder, applyOrder, reorder, reorderGroup, groupPins: pins };
 +}
 diff --git a/apps/web/src/components/outline/webMode.ts b/apps/web/src/components/outline/webMode.ts
 new file mode 100644

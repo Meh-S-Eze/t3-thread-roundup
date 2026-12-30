@@ -1,12 +1,12 @@
 # Build the frontend
 
-The downloadable ZIP is ready for T3 Code desktop. These steps are for readers who want to inspect the source, run the tests or build the same frontend themselves.
+The v0.1.3 downloadable ZIP is ready for T3 Code desktop 0.1.18. These steps are for readers who want to inspect the source, run the tests or build the same frontend themselves.
 
 ## Inputs
 
 - T3 Code **0.1.18**, pinned to [54edf6af83e72fefa86c2977afdd762b9075101c](https://github.com/pingdotgg/t3code/commit/54edf6af83e72fefa86c2977afdd762b9075101c).
 - Node **26.15.1**, pnpm **12.26.0** and Git. The commands use a macOS or Linux shell.
-- The v0.1.2 source directory, including `work-outline.patch`. Read it before applying it. The patch covers the web client, settings and tests. It leaves the server and its protocols unchanged.
+- The v0.1.3 source directory, including `work-outline.patch`. Read it before applying it. The patch covers the web client, settings and tests. It leaves the server and its protocols unchanged.
 
 ## Build in a disposable checkout
 
