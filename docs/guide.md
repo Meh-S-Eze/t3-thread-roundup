@@ -7,6 +7,7 @@ These projects, chats and replies are fictional. Click an image to enlarge it.
 The checkout test passed. The microphone test failed. The two chats are checked again here for a follow-up. [Open the widescreen version](social.png).
 
 - [Choose a Global Coordinator](#choose-a-global-coordinator)
+- [Copy coordinator prompts and try a briefing](prompts/README.md)
 - [Select threads across groups](#select-threads-across-groups)
 - [Draft a question with native links](#draft-a-question-with-native-links)
 - [Ask in one group](#ask-in-one-group)
@@ -24,6 +25,8 @@ The checkout test passed. The microphone test failed. The two chats are checked 
 ## Choose a Global Coordinator
 
 Enable **Settings → Labs → Thread groups** on the environments you use. In **Roundup**, choose **Set up Global Coordinator**, select an existing project chat and click **Use as Global Coordinator**. The sliders beside its name let you change this client’s choice.
+
+Roundup saves the destination on this device. Give the agent the [Global prompt](prompts/global.md) or set up the [shared project instructions](prompts/project-instructions.md). The [setup guide](prompts/README.md) includes a read-only trial for v0.1.4 users. These prompts are on GitHub and came after the v0.1.4 ZIPs.
 
 [![The picker shows an existing Global Coordinator chat ready to confirm.](setup.png)](setup.png)
 
@@ -49,11 +52,13 @@ Press **Send**. The Global Coordinator reports one charge after two clicks on Pa
 
 Click **Recorder app** to open its Group Coordinator. The first click can create this chat in the Global Coordinator’s project. The group arrow just folds or expands the list.
 
+An empty coordinator can offer an editable catch-up question. If the agent doesn’t load project instructions, paste the [Group prompt](prompts/group.md) above it. Opening the chat sends nothing.
+
 To ask about shipping the Mac beta, check **Mac upgrade test**, **Build and signing** and **Beta release notes**. Type directly in the Group Coordinator.
 
 [![Three chats in Recorder app are checked. The group draft asks whether the Mac beta can ship.](group-draft.png)](group-draft.png)
 
-When you press **Send**, T3 adds links to the checked group chats. The checks stay selected until you clear them. With no checks, T3 adds no links. Links already in the message take precedence.
+Keep Roundup visible. When you press **Send**, T3 adds links to the checked group chats. The checks stay selected until you clear them. Thread links already in the message take precedence. With no checks, T3 adds no links. For a whole-group catch-up, clear the checks and draft links, then ask the agent to look up the group’s current active chats.
 
 Signing passed. The release notes say the mic choice carries over, but the test found otherwise. Here we used **Clear selection** after sending.
 
@@ -61,7 +66,7 @@ Signing passed. The release notes say the mic choice carries over, but the test 
 
 ## Review a Group Coordinator warning
 
-**Checkout fix** belongs to the bookshop. Selecting it blocks sending in **Recorder app**. Uncheck it or use **Clear selection**. **Skip for this message** keeps the checks for later. To ask across groups, choose **Ask about selection**.
+**Checkout fix** belongs to the bookshop. When Roundup tries to attach checked chats in **Recorder app**, this outside check blocks sending. Uncheck it or use **Clear selection**. **Skip for this message** keeps the checks for later. To ask across groups, choose **Ask about selection**.
 
 [![A warning in the recorder composer says one checked chat is outside the group and offers Clear selection or Skip for this message.](coordinator.png)](coordinator.png)
 

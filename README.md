@@ -2,7 +2,7 @@
 
 Which fix can you close? Which one still needs a test? Check two chats in **Roundup** and ask your **Global Coordinator**. T3 opens the conversation beside the sidebar.
 
-[Desktop preview v0.1.4](https://github.com/Meh-S-Eze/t3-thread-roundup/releases/tag/v0.1.4) · [Install](#install-the-preview) · [Picture guide](docs/guide.md) · [Build from source](BUILD.md)
+[Desktop preview v0.1.4](https://github.com/Meh-S-Eze/t3-thread-roundup/releases/tag/v0.1.4) · [Install](#install-the-preview) · [Coordinator prompts](docs/prompts/README.md) · [Picture guide](docs/guide.md) · [Build from source](BUILD.md)
 
 [![The Global Coordinator recommends closing the bookshop checkout fix and holding the recorder beta. Both chats are checked again for a follow-up.](docs/hero.png)](docs/hero.png)
 
@@ -27,6 +27,9 @@ This build targets **T3 Code desktop 0.1.18**. Other versions are unverified. A 
 3. Save unsent work. In T3 Code, choose **View → Use Custom Frontend…** and select the extracted **dist** folder containing **index.html**. Review the trust prompt before choosing **Trust and Use**. The window reloads.
 4. Turn on **Settings → Labs → Thread groups** on the environments you use. Create groups and add chats in **Threads**.
 5. Switch to **Roundup**. Choose **Set up Global Coordinator**, select an existing project chat and click **Use as Global Coordinator**. Use the sliders beside its name to change or disconnect it.
+6. [Set up the coordinator prompts](docs/prompts/README.md). Paste the [Global prompt](docs/prompts/global.md) or [Group prompt](docs/prompts/group.md) into the relevant chat, or use the [shared project template](docs/prompts/project-instructions.md).
+
+**Already installed v0.1.4?** The prompts were added to GitHub after both ZIPs shipped. You can use them with your current build. Roundup routes questions and links. The agent needs instructions and T3 tool access to review other chats.
 
 **Upgrading from v0.1.3?** Keep the old folder and extract the new ZIP separately. Select the new **dist** folder as in step 3. The sidebar now says **Roundup**. Your existing coordinator, group order and sidebar preferences carry over on this client. No project or chat needs renaming.
 
@@ -37,12 +40,12 @@ To switch sidebars, choose **Threads** or **Roundup**. To switch builds, choose 
 | What you want | Where to click |
 | --- | --- |
 | Read or reply to one chat | Click its title. |
-| Ask about one project | Click the group name to open its **Group Coordinator**. Use the arrow to fold or expand. |
+| Ask about one group across work projects | Click the group name to open its **Group Coordinator**. Use the arrow to fold or expand. |
 | Compare projects | Check chats and choose **Ask about selection**, or open the **Global Coordinator** directly. |
 
 Opening a group for the first time can create a chat in the Global Coordinator’s project using its model and permissions. Its starter question waits for you to send it. Choose the same Global Coordinator on other devices to share group chats. If you move it to another project, existing Group Coordinators stay in their original project. Reconnect that project to resolve a mismatch.
 
-In a [Group Coordinator](docs/guide.md#ask-in-one-group), **Send** adds links to checked group chats. The checks stay selected for follow-ups. Use **Clear selection** when you finish.
+In a [Group Coordinator](docs/guide.md#ask-in-one-group), **Send** adds links to checked group chats while Roundup is open. Thread links already in your message take precedence. The checks stay selected for follow-ups. Use **Clear selection** when you finish.
 
 ## Organize work
 
