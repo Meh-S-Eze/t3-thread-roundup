@@ -1,15 +1,21 @@
-# Work Outline in pictures
+# Thread Roundup in pictures
 
-The screenshots use fictional projects and chats. Open an image full size by clicking it.
+These projects, chats and replies are fictional. Click an image to enlarge it.
+
+[![Roundup shows a recording experiment with a nested review and a bookshop with separate cases. The Global Coordinator compares two chats.](hero.png)](hero.png)
+
+The checkout test passed. The microphone test failed. The two chats are checked again here for a follow-up. [Open the widescreen version](social.png).
 
 - [Choose a Global Coordinator](#choose-a-global-coordinator)
 - [Select threads across groups](#select-threads-across-groups)
 - [Draft a question with native links](#draft-a-question-with-native-links)
+- [Ask in one group](#ask-in-one-group)
+- [Review a Group Coordinator warning](#review-a-group-coordinator-warning)
+- [Read the counts](#read-the-counts)
+- [Filter or search](#filter-or-search)
 - [Use selection actions](#use-selection-actions)
 - [Focus a branch](#focus-a-branch)
-- [Filter or search](#filter-or-search)
 - [Reorder groups](#reorder-groups)
-- [Review a Group Coordinator warning](#review-a-group-coordinator-warning)
 - [Move or reorder threads](#move-or-reorder-threads)
 - [Settle or reopen](#settle-or-reopen)
 - [Keep popups visible](#keep-popups-visible)
@@ -17,74 +23,116 @@ The screenshots use fictional projects and chats. Open an image full size by cli
 
 ## Choose a Global Coordinator
 
-Enable **Settings → Labs → Thread groups** on the relevant environments. Choose **Set up Global Coordinator**, find an existing T3 chat and select **Use as Global Coordinator**. The choice is saved on this client. Use the controls next to its name to change or disconnect it.
+Enable **Settings → Labs → Thread groups** on the environments you use. In **Roundup**, choose **Set up Global Coordinator**, select an existing project chat and click **Use as Global Coordinator**. The sliders beside its name let you change this client’s choice.
 
-[![The picker for an existing Global Coordinator chat](setup.png)](setup.png)
+[![The picker shows an existing Global Coordinator chat ready to confirm.](setup.png)](setup.png)
 
 ## Select threads across groups
 
-Check the groups, branches or individual chats you want to include. This example selects one thread in each of two groups. The bar at the bottom shows how many threads and groups you selected. Look for **Trail map and route notes** in Field guide and **Cover illustration** in Studio. A filter limits new checks. Earlier checks stay selected even if you hide their rows.
+Check **Mac upgrade test** in **Recorder app** and **Checkout fix** in **Bookshop website**. At the bottom, look for **2 threads selected across 2 groups** and **Ask about selection**.
 
-[![Two selected threads in separate groups](outline.png)](outline.png)
+[![One recorder chat and one bookshop chat checked, with the count and Ask about selection at the bottom.](outline.png)](outline.png)
+
+Checking a group or parent includes matching chats in folded branches. Earlier checks survive filter changes.
 
 ## Draft a question with native links
 
-Choose **Ask about selection** to open the existing Global Coordinator chat with the selected threads linked in a draft. Edit the question and links in T3’s composer. Press **Send** when you are ready. The checks clear when both links are in the draft. T3 waits for you to send it.
+Choose **Ask about selection**. Once both links reach the Global Coordinator’s composer, the checks clear. You can still edit the question or remove a link.
 
-[![Two native thread links in an unsent Global Coordinator draft](selection.png)](selection.png)
+[![The unsent question includes links to Mac upgrade test and Checkout fix. Both sidebar checks are clear.](selection.png)](selection.png)
 
-## Use selection actions
+Press **Send**. The Global Coordinator reports one charge after two clicks on Pay and the wrong microphone after an upgrade. It recommends closing one issue and repeating the other test. You decide what to settle.
 
-When available, use **Mark as read** or open **More** to mark eligible chats unread, pin them or unpin them. These actions take effect immediately. Individual chat actions remain in T3’s native menus.
+[![The Global Coordinator cites each test and explains how to repeat the microphone check after a fix.](result.png)](result.png)
 
-[![The More menu for selected chats](actions.png)](actions.png)
+## Ask in one group
 
-## Focus a branch
+Click **Recorder app** to open its Group Coordinator. The first click can create this chat in the Global Coordinator’s project. The group arrow just folds or expands the list.
 
-Click the dot beside a group or parent to see that branch on its own. The path above the branch lets you move back toward the full outline.
+To ask about shipping the Mac beta, check **Mac upgrade test**, **Build and signing** and **Beta release notes**. Type directly in the Group Coordinator.
 
-[![A focused branch and its path](focus.png)](focus.png)
+[![Three chats in Recorder app are checked. The group draft asks whether the Mac beta can ship.](group-draft.png)](group-draft.png)
 
-## Filter or search
+When you press **Send**, T3 adds links to the checked group chats. The checks stay selected until you clear them. With no checks, T3 adds no links. Links already in the message take precedence.
 
-Use the tabs and search to narrow the visible outline. **All work** shows the complete active list in its saved order. Clear the search and return to the unfiltered top-level **All work** view to see the full outline again.
+Signing passed. The release notes say the mic choice carries over, but the test found otherwise. Here we used **Clear selection** after sending.
 
-[![A filtered or searched outline](filters.png)](filters.png)
-
-## Reorder groups
-
-1. Return to the top of the outline, select **All work** and clear search.
-2. Drag a group name over the top or bottom half of another heading. The blue line shows where it will land.
-3. Release to move the entire group. If you drop over a chat, your group lands after all the chats in that group.
-
-Here, **Studio** will land between **Field guide** and **Publication**. Both checked threads will stay checked.
-
-You can move pinned groups among pinned groups and unpinned groups among unpinned groups. Work Outline remembers the order on this device. Other devices and the **Threads** sidebar keep their own order. A click on a group name still opens its Group Coordinator.
-
-[![Studio being dragged below the expanded Field guide group. A blue line marks the spot above Publication.](reorder.png)](reorder.png)
+[![The sent question links three recorder chats. The answer recommends settling signing and retesting the microphone before announcing the beta.](group.png)](group.png)
 
 ## Review a Group Coordinator warning
 
-Click the group name to open its Group Coordinator. It links only checked threads in that group. With no checks it sends your message without adding any links. Clear the checks when you no longer need them. If the selection includes threads from elsewhere, sending is blocked. Remove the outside checks or choose **Skip for this message** to send once without selection links. Links already in the message take precedence.
+**Checkout fix** belongs to the bookshop. Selecting it blocks sending in **Recorder app**. Uncheck it or use **Clear selection**. **Skip for this message** keeps the checks for later. To ask across groups, choose **Ask about selection**.
 
-[![A Group Coordinator warning about a selection outside its group](coordinator.png)](coordinator.png)
+[![A warning in the recorder composer says one checked chat is outside the group and offers Clear selection or Skip for this message.](coordinator.png)](coordinator.png)
+
+## Read the counts
+
+In the [main example](hero.png), the gray **7** on **Recording quality** counts the parent plus six descendants. **2 unread** counts **Blind listening test** and **Beta tester feedback**. The listening test also appears in the **1 unread** badge on **Compare noise filters**. It counts only once toward the recorder total. The bookshop’s **Customer reports** brings **Unread** to **3**.
+
+**All work 21** includes 13 recorder chats, four bookshop chats, three bike route chats and one Group Coordinator. The Group Coordinator lives on the recorder group heading. The Global Coordinator has its own row outside the total.
+
+### When all seven are unread
+
+This separate example has eight work chats in **Recorder app**. The **Recording quality** parent and all six descendants are unread. **Mac beta** has been read. Both the group and the branch show **7 unread**.
+
+The Group Coordinator also has an unread reply. Its status appears separately on the group heading, so the **Unread** tab shows **8**.
+
+[![Separate example. The recorder group and expanded branch each show 7 unread. The unread coordinator brings the tab total to 8.](seven-unread.png)](seven-unread.png)
+
+Folding a branch hides its children and leaves the count intact.
+
+[![Separate example after folding. Seven work chats remain unread. Including the Group Coordinator, the tab shows 8.](seven-folded.png)](seven-folded.png)
+
+## Filter or search
+
+In the main example, **Unread** shows three chats across two groups. All three are checked, so **Mark as read** is available. The mic conversation stays open.
+
+[![Unread shows Blind listening test and Beta tester feedback in Recorder app, plus Customer reports in Bookshop website.](filters.png)](filters.png)
+
+Use search to narrow the list. Clear it and return to **All work** for the full list in its saved order.
+
+## Use selection actions
+
+**Mark as read** updates eligible chats immediately. **More** offers actions such as **Mark as unread**, **Pin** or **Unpin**. Right-click a single chat for its regular T3 menu.
+
+[![More offers Mark as unread and Pin for the two selected chats.](actions.png)](actions.png)
+
+## Focus a branch
+
+Click the dot beside a parent or group to see its branch. Use the path above **Recording quality** to return to **Recorder app** or **All work**.
+
+[![The focused Recording quality branch keeps the listening test under its parent and the mic test open on the right.](focus.png)](focus.png)
+
+## Reorder groups
+
+1. Return to the top of **All work** and clear search.
+2. Drag a group name over the top or bottom half of another heading. The blue line shows where it will land.
+3. Release to move the entire group. Dropping over a chat places the group below all the chats in that group.
+
+Here **Recorder app** will land below **Bookshop website** and above **Bike route planner**. Both checked chats stay checked.
+
+[![A blue insertion line below the last bookshop case marks the drop position for Recorder app.](reorder.png)](reorder.png)
+
+Drag within the pinned or unpinned section. Roundup saves this order on your device. Other devices and **Threads** keep their own order.
 
 ## Move or reorder threads
 
-In **All work**, clear the search and drag a thread to the blue line above or below a sibling. This saves the order on this client. Right-click a child and choose **Show at group level** to put its branch at the top level in that group. **Restore nesting** reverses that choice. To move to another group, drop a branch on the group and choose **Draft move in Global Coordinator**. Review the request and the linked chats before sending it.
+In **All work**, clear search and drag a thread between siblings. Right-click a child for **Show at group level** or **Restore nesting**. Both changes affect this client.
+
+To move a branch to another group, drop it on the group and choose **Draft move in Global Coordinator**. Review the request and linked chats before sending it.
 
 ## Settle or reopen
 
 Right-click a group or use its three dots. **Settle group** counts active chats including the active Group Coordinator. Filters and checks do not narrow that action. Review the count before confirming. **Reopen group** in **Settled** acts on the loaded settled chats.
 
-## Return to the native Threads sidebar
-
-Choose **Threads** to use T3’s standard sidebar. Choose **Work outline** to return to Work Outline.
-
-[![T3’s native Threads sidebar](sidebar.png)](sidebar.png)
-
 ## Keep popups visible
 
-Go to **Settings → General → Notifications** and enable **Keep notifications visible until dismissed**. The choice is saved on this client. Dismiss one popup with **×** or use **Clear all** for the current stack. Keyboard users can focus the dismiss button and press **Enter**. Timed actions can still expire. Switching this preference off restores automatic dismissal. System notifications are independent.
+Enable **Settings → General → Notifications → Keep notifications visible until dismissed**. Choose **×** or focus it and press **Enter** to dismiss a popup. **Clear all** dismisses the visible stack. Timed actions can still expire. System notifications keep their own settings.
 
-[Back to setup](../README.md)
+## Return to the native Threads sidebar
+
+Choose **Threads** to use T3’s standard sidebar. The current chat stays open. Choose **Roundup** to return.
+
+[![The regular Threads sidebar keeps the recorder coordinator open while the other projects show their own chats.](sidebar.png)](sidebar.png)
+
+[Back to setup](../README.md#install-the-preview)

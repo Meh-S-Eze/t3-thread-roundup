@@ -8,7 +8,7 @@ import { auditTree } from './audit.mjs';
 
 export const upstream = '54edf6af83e72fefa86c2977afdd762b9075101c';
 export const t3Version = '0.1.18';
-export const version = '0.1.3';
+export const version = '0.1.4';
 const patch = fileURLToPath(new URL('./work-outline.patch', import.meta.url));
 
 export function buildEnvironment(base) {
@@ -64,7 +64,7 @@ export async function build(source) {
   }
   const manifest = JSON.parse(readFileSync(path.join(dist, 'third-party-licenses.json'), 'utf8'));
   if (!Array.isArray(manifest.entries) || !manifest.entries.length) throw new Error('Missing license entries');
-  console.log('Built Work Outline', version, 'for T3 Code', t3Version, info);
+  console.log('Built Thread Roundup', version, 'for T3 Code', t3Version, info);
   console.log('Frontend directory', dist);
   return dist;
 }

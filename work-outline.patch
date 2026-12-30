@@ -126,7 +126,7 @@ index 2ba9a7b424a7197427c5712b3bdbc2ec55bed1ee..096864534733eee138c281918b8b8966
              >
 diff --git a/apps/web/src/components/AppSidebarLayout.workWeb.browser.test.tsx b/apps/web/src/components/AppSidebarLayout.workWeb.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..12df546670ae7d7ce283a1fe6b77052f815cbb0d
+index 0000000000000000000000000000000000000000..b9a2fb4ac395ca5f430be4a01f4ee578c4399e55
 --- /dev/null
 +++ b/apps/web/src/components/AppSidebarLayout.workWeb.browser.test.tsx
 @@ -0,0 +1,99 @@
@@ -199,9 +199,9 @@ index 0000000000000000000000000000000000000000..12df546670ae7d7ce283a1fe6b77052f
 +    const chat = screen.getByRole("textbox", { name: "Chat draft" });
 +    const editor = chat.element();
 +    await chat.fill("Already in the chat composer");
-+    const search = screen.getByRole("textbox", { name: "Filter work outline" });
++    const search = screen.getByRole("textbox", { name: "Filter Roundup" });
 +    const threads = screen.getByRole("button", { name: "Threads", exact: true });
-+    const outline = screen.getByRole("button", { name: "Work outline", exact: true });
++    const outline = screen.getByRole("button", { name: "Roundup", exact: true });
 +    await search.fill("Studio");
 +    await threads.click();
 +    await expect.element(threads).toHaveAttribute("aria-pressed", "true");
@@ -224,9 +224,9 @@ index 0000000000000000000000000000000000000000..12df546670ae7d7ce283a1fe6b77052f
 +        <main>Chat</main>
 +      </AppSidebarLayout>,
 +    );
-+    await expect.element(page.getByText("Work outline", { exact: true })).not.toBeVisible();
++    await expect.element(page.getByText("Roundup", { exact: true })).not.toBeVisible();
 +    await userEvent.click(screen.getByRole("button", { name: /Toggle main sidebar/ }));
-+    await expect.element(page.getByText("Work outline", { exact: true })).toBeVisible();
++    await expect.element(page.getByText("Roundup", { exact: true })).toBeVisible();
 +  });
 +});
 diff --git a/apps/web/src/components/AppSidebarLayout.workWeb.test.ts b/apps/web/src/components/AppSidebarLayout.workWeb.test.ts
@@ -255,7 +255,7 @@ index 0000000000000000000000000000000000000000..df1d9e1bf2420db6c1c3ba90e939122f
 +  });
 +});
 diff --git a/apps/web/src/components/Sidebar.browser.test.tsx b/apps/web/src/components/Sidebar.browser.test.tsx
-index 32047c8803a1a249775de041618d03e824d96a3e..b8a777379452244110904bf17977af7e724dddb5 100644
+index 32047c8803a1a249775de041618d03e824d96a3e..e12e4d214652a0aec7410508800078920735daec 100644
 --- a/apps/web/src/components/Sidebar.browser.test.tsx
 +++ b/apps/web/src/components/Sidebar.browser.test.tsx
 @@ -30,6 +30,7 @@ import { useState } from "react";
@@ -361,7 +361,7 @@ index 32047c8803a1a249775de041618d03e824d96a3e..b8a777379452244110904bf17977af7e
 +    expect(titles()).toEqual([]);
 +    await userEvent.click(header());
 +    expect(titles()).toEqual(ordered);
-+    await switchTo("Work outline");
++    await switchTo("Roundup");
 +    await expect.element(page.getByRole("button", { name: group.name, exact: true })).toBeVisible();
 +    expect(screen.container.querySelector(".wo-group .wo-pin")).not.toBeNull();
 +    expect(screen.container.querySelector(".wo-tree")?.textContent).not.toContain(
@@ -369,7 +369,7 @@ index 32047c8803a1a249775de041618d03e824d96a3e..b8a777379452244110904bf17977af7e
 +    );
 +    await switchTo("Threads");
 +    expect(titles()).toEqual(ordered);
-+    await switchTo("Work outline");
++    await switchTo("Roundup");
 +  },
 +);
 +
@@ -446,7 +446,7 @@ index 32047c8803a1a249775de041618d03e824d96a3e..b8a777379452244110904bf17977af7e
 +    const row = (title: string) =>
 +      screen.getByText(title, { exact: true }).element().closest("li")!;
 +    const openMenu = (element: Element) => userEvent.click(element, { button: "right" });
-+    await switchTo("Work outline");
++    await switchTo("Roundup");
 +    await page.getByRole("button", { name: "Expand Placement Group" }).click();
 +    await page.getByRole("button", { name: "Expand Parent chat" }).click();
 +    expect(row("Nested chat").parentElement?.closest("li")).toBe(row("Parent chat"));
@@ -476,7 +476,7 @@ index 32047c8803a1a249775de041618d03e824d96a3e..b8a777379452244110904bf17977af7e
 +    expect(show.mock.calls.at(-1)?.[0]).not.toEqual(
 +      expect.arrayContaining([expect.objectContaining({ id: "outline-placement" })]),
 +    );
-+    await switchTo("Work outline");
++    await switchTo("Roundup");
 +    await vi.waitFor(() =>
 +      expect(row("Nested chat").parentElement?.closest("li")).toBe(row("Placement Group")),
 +    );
@@ -714,7 +714,7 @@ index f50ab051942d764e140d1d473d25840eb81ae010..34ff3044139141379bce6277ae984f9a
                ? inGroup(after, group)
                  ? sidebarListItemId(after!)
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 51e109708f545aa6c362b861cf95a3241b1f0706..03c0a5ff05c9c0db667fa2ec508ce0e210ef2ab4 100644
+index 51e109708f545aa6c362b861cf95a3241b1f0706..5d23732960ae7d26bb5e917baed36bbd5d1306e0 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
 @@ -1,11 +1,18 @@
@@ -810,7 +810,7 @@ index 51e109708f545aa6c362b861cf95a3241b1f0706..03c0a5ff05c9c0db667fa2ec508ce0e2
    } = useSidebarThreads({
      projectScopeKey,
 -    scopedProjectKeys,
-+    // Native project filters stay in Threads. Outline has its own search and lenses.
++    // Native project filters stay in Threads. Roundup has its own search and lenses.
 +    scopedProjectKeys: outlineVisible ? null : scopedProjectKeys,
      serverConfigs,
      connectedEnvironmentIds,
@@ -998,7 +998,7 @@ index 51e109708f545aa6c362b861cf95a3241b1f0706..03c0a5ff05c9c0db667fa2ec508ce0e2
          const threadKey = scopedThreadKey(threadRef);
          const selectionState = useThreadSelectionStore.getState();
 -        // Search results are not selectable rows, so they always act on their own thread.
-+        // Search and Work Outline are separate surfaces. Their menu acts only on the clicked thread.
++        // Search and Thread Roundup are separate surfaces. Their menu acts only on the clicked thread.
          if (
 -          !fromSearch &&
 +          origin === "row" &&
@@ -1547,11 +1547,11 @@ index 3c478d1351e6313ccf4edaef06328c1e586d306a..ec2939445e7c5cfa7278d41f018c4fcf
  
 diff --git a/apps/web/src/components/outline/GroupWelcome.tsx b/apps/web/src/components/outline/GroupWelcome.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..86dfc97e5ffee9fb71e3614a647f05a70343dbf2
+index 0000000000000000000000000000000000000000..90cf52f4d69c88efe15a04d70fb54e886decb1c0
 --- /dev/null
 +++ b/apps/web/src/components/outline/GroupWelcome.tsx
 @@ -0,0 +1,98 @@
-+/* oxlint-disable t3code/no-untranslated-copy -- English-only Work Outline extension. */
++/* oxlint-disable t3code/no-untranslated-copy -- English-only Thread Roundup extension. */
 +import {
 +  resolveThreadListStatus,
 +  resolveThreadRequest,
@@ -2156,7 +2156,7 @@ index 0000000000000000000000000000000000000000..eaf62eca2eae2c92f16bc4d0513f6bdb
 +}
 diff --git a/apps/web/src/components/outline/WorkOutline.browser.test.tsx b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a1375d87d664
+index 0000000000000000000000000000000000000000..08983b578fe5fc68df1fb28177c29d0c6ca892fe
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.browser.test.tsx
 @@ -0,0 +1,1112 @@
@@ -2475,7 +2475,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +  expect(openThread).not.toHaveBeenCalled();
 +  await button("Studio").click();
 +  expect(openThread).toHaveBeenCalledExactlyOnceWith(scopeThreadRef(chat.environmentId, chat.id));
-+  const filter = page.getByRole("textbox", { name: "Filter work outline" });
++  const filter = page.getByRole("textbox", { name: "Filter Roundup" });
 +  await filter.fill("Studio");
 +  expect(row("Studio").draggable).toBe(false);
 +  await filter.fill("");
@@ -2962,7 +2962,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +      <WorkOutline {...props} />
 +    </>,
 +  );
-+  await screen.getByRole("button", { name: "Outline", exact: true }).click();
++  await screen.getByRole("button", { name: "Roundup", exact: true }).click();
 +  await expect.element(page.getByRole("dialog")).toBeVisible();
 +  await button("Expand Studio").click();
 +  await button("Expand Voice work").click();
@@ -2974,7 +2974,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +  await button("Studio").click();
 +  await button("All work").click();
 +  await button("Fold all").click();
-+  await page.getByRole("textbox", { name: "Filter work outline" }).fill("render");
++  await page.getByRole("textbox", { name: "Filter Roundup" }).fill("render");
 +  await page.getByRole("checkbox", { name: "Select Render comparison" }).click();
 +  await expect.element(page.getByText("3 threads selected", { exact: true })).toBeVisible();
 +  await expect.element(page.getByText("across 2 groups", { exact: true })).toBeVisible();
@@ -2989,10 +2989,10 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +      <WorkOutline {...props} />
 +    </>,
 +  );
-+  await screen.getByRole("button", { name: "Outline", exact: true }).click();
++  await screen.getByRole("button", { name: "Roundup", exact: true }).click();
 +  await screen.getByRole("button", { name: "Global Coordinator", exact: true }).click();
 +  expect(openThread).toHaveBeenCalledWith(scopeThreadRef(master.environmentId, master.id));
-+  await screen.getByRole("button", { name: "Outline", exact: true }).click();
++  await screen.getByRole("button", { name: "Roundup", exact: true }).click();
 +  await page.getByRole("button", { name: /Needs me\s*1/ }).click();
 +  await button("Focus on Studio").click();
 +  await button("Review the recordings").click();
@@ -3024,7 +3024,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +  const needs = button("Needs me 1");
 +  await needs.click();
 +  await button("Focus on Studio").click();
-+  const filter = page.getByRole("textbox", { name: "Filter work outline" });
++  const filter = page.getByRole("textbox", { name: "Filter Roundup" });
 +  const check = page.getByRole("checkbox", { name: "Select " + child.title, exact: true });
 +  await filter.fill("recordings");
 +  await check.click();
@@ -3077,7 +3077,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +  await expect.element(screen.getByText(/Coordinator · /)).toBeVisible();
 +  expect(button(lead.title).query()).toBeNull();
 +  expect(page.getByRole("checkbox", { name: "Select Studio", exact: true }).query()).toBeNull();
-+  await page.getByRole("textbox", { name: "Filter work outline" }).fill("Studio");
++  await page.getByRole("textbox", { name: "Filter Roundup" }).fill("Studio");
 +  await expect.element(screen.getByText(/^1 matching thread/)).toBeVisible();
 +});
 +
@@ -3204,7 +3204,7 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +  for (const width of [208, 240, 290, 352, 400, 540]) {
 +    bar.parentElement!.style.width = width + "px";
 +    expect(bar.scrollWidth, "mode switch at " + width).toBeLessThanOrEqual(bar.clientWidth + 1);
-+    for (const name of ["Work outline", "Threads", "New thread"]) {
++    for (const name of ["Roundup", "Threads", "New thread"]) {
 +      await expect.element(button(name)).toBeVisible();
 +    }
 +  }
@@ -3274,10 +3274,10 @@ index 0000000000000000000000000000000000000000..1c29872a3c99c726350028381508a137
 +});
 diff --git a/apps/web/src/components/outline/WorkOutline.tsx b/apps/web/src/components/outline/WorkOutline.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c40d71fd2
+index 0000000000000000000000000000000000000000..c1dc5115d0db329b0f94c6e2e94708cd0c378b00
 --- /dev/null
 +++ b/apps/web/src/components/outline/WorkOutline.tsx
-@@ -0,0 +1,1374 @@
+@@ -0,0 +1,1383 @@
 +/* oxlint-disable shadcn/no-unknown-classes -- All wo- selectors are defined in the adjacent scoped CSS asset. */
 +/* oxlint-disable t3code/no-untranslated-copy -- English-only extension, kept out of the upstream product catalogs. */
 +import type { ComponentPropsWithoutRef } from "react";
@@ -3412,24 +3412,33 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +};
 +function summary(rows: readonly Row[]) {
 +  const tally = (kind: Row["tone"]) => rows.filter((r) => r.tone === kind).length;
-+  const counts = ["needs", "stopped", "working", "unread"]
++  const tones = ["needs", "stopped", "working", "unread"]
 +    .map((kind) => ({ kind, count: tally(kind) }))
 +    .filter((v) => v.count > 0);
++  // Unread is independent of runtime status. A failed run can also be unread.
++  // Keep the badge in the first responsive slot and the meter mutually exclusive.
++  const unread = rows.filter((row) => row.unread).length;
++  const badges = unread
++    ? [{ kind: "unread", count: unread }, ...tones.filter(({ kind }) => kind !== "unread")]
++    : tones;
 +  const label = (kind: string) =>
 +    kind === "needs" ? "need you" : kind === "stopped" ? "stopped" : kind;
 +  return (
 +    <span className="wo-totals">
-+      {counts.slice(0, 3).map(({ kind, count }) => (
++      {badges.slice(0, 3).map(({ kind, count }) => (
 +        <span className={"wo-status " + kind} key={kind}>
 +          {count} {count === 1 && kind === "needs" ? "needs you" : label(kind)}
 +        </span>
 +      ))}
 +      <span className="wo-meter" aria-hidden="true">
-+        {counts.map(({ kind, count }) => (
++        {tones.map(({ kind, count }) => (
 +          <span className={kind} key={kind} style={{ width: (100 * count) / rows.length + "%" }} />
 +        ))}
 +      </span>
-+      <span className="wo-count">{rows.length}</span>
++      <SharedTooltipTrigger
++        label={rows.length === 1 ? "1 thread in total" : rows.length + " threads in total"}
++        render={<span className="wo-count">{rows.length}</span>}
++      />
 +    </span>
 +  );
 +}
@@ -3861,9 +3870,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +      if (turn !== navigation.current) return;
 +      const chat = readThreadShell(ref) ?? existing;
 +      if (!chat || groupChatKey(chat) !== group.id) {
-+        throw new Error(
-+          "Cannot verify this Group Coordinator. Refresh the outline before opening it.",
-+        );
++        throw new Error("Cannot verify this Group Coordinator. Refresh Roundup before opening it.");
 +      }
 +      if (isEmptyOverview(chat) && (!existing || isEmptyOverview(existing))) {
 +        seedOverview(ref, group);
@@ -4251,7 +4258,9 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +                      b.title +
 +                      " · Group Coordinator" +
 +                      (dragGroup ? " · Drag to reorder" : "")
-+                    : (b.kind === "topic" ? "Custom label in Work Outline" : "Ungrouped threads") +
++                    : (b.kind === "topic"
++                        ? "Custom label in Thread Roundup"
++                        : "Ungrouped threads") +
 +                      (isOpen ? " · Click to fold" : " · Click to expand")
 +              }
 +              render={
@@ -4266,7 +4275,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +                        ? "Open the Group Coordinator" +
 +                          (dragGroup ? ". Drag to reorder this group." : "")
 +                        : b.kind === "topic"
-+                          ? "Custom label in Work Outline. Click to fold or expand."
++                          ? "Custom label in Thread Roundup. Click to fold or expand."
 +                          : "Click to fold or expand ungrouped threads."
 +                  }
 +                  aria-busy={!!pending}
@@ -4331,14 +4340,14 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +        {!docked ? (
 +          <div className="wo-name">
 +            <ListTreeIcon />
-+            <span>Work outline</span>
++            <span>Thread Roundup</span>
 +          </div>
 +        ) : null}
 +        <label className="wo-find">
 +          <SearchIcon />
 +          <input
 +            placeholder="Find a thread or group"
-+            aria-label="Filter work outline"
++            aria-label="Filter Roundup"
 +            value={search}
 +            onChange={(e) => {
 +              setSearch(e.target.value);
@@ -4355,7 +4364,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +        <button
 +          className="wo-icon"
 +          onClick={refreshNotes}
-+          aria-label="Refresh shared outline settings"
++          aria-label="Refresh shared Roundup settings"
 +        >
 +          <RefreshCwIcon />
 +        </button>
@@ -4421,7 +4430,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +      </div>
 +      {notesError ? (
 +        <div role="alert" className="wo-warning">
-+          Shared outline settings couldn’t refresh. T3 threads are still available.
++          Shared Roundup settings couldn’t refresh. T3 threads are still available.
 +        </div>
 +      ) : null}
 +      {candidates && (
@@ -4547,7 +4556,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +              void stage(
 +                "move",
 +                (target.row
-+                  ? "Nest the first attached thread under the last attached thread in Work Outline. Keep its children with it. If their groups differ, move the branch to the destination’s group."
++                  ? "Nest the first attached thread under the last attached thread in Thread Roundup. Keep its children with it. If their groups differ, move the branch to the destination’s group."
 +                  : "Move the attached branch " +
 +                    (target.key === "group/"
 +                      ? "out of its current group into Ungrouped."
@@ -4597,7 +4606,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +    <div className="wo-views">
 +      <div role="group" aria-label="Sidebar view" className="wo-switch">
 +        <button type="button" aria-pressed={outline} onClick={() => onChange(true)}>
-+          <ListTreeIcon aria-hidden="true" /> Work outline
++          <ListTreeIcon aria-hidden="true" /> Roundup
 +        </button>
 +        <button type="button" aria-pressed={!outline} onClick={() => onChange(false)}>
 +          <Rows3Icon aria-hidden="true" /> Threads
@@ -4614,7 +4623,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +
 +export function OutlineDock(props: OutlineProps) {
 +  return (
-+    <section className="wo-dock" aria-label="Work outline">
++    <section className="wo-dock" aria-label="Roundup">
 +      <OutlinePanel {...props} docked />
 +    </section>
 +  );
@@ -4631,7 +4640,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +      <div className="wo-launch">
 +        <button type="button" onClick={() => setOpen(true)}>
 +          <ListTreeIcon />
-+          Outline
++          Roundup
 +        </button>
 +      </div>
 +      {open ? (
@@ -4641,7 +4650,7 @@ index 0000000000000000000000000000000000000000..be8beddcc6bdef8674102e1289b91d2c
 +            className="sm:max-w-[60rem]"
 +            bottomStickOnMobile={false}
 +          >
-+            <DialogTitle className="sr-only">Work outline</DialogTitle>
++            <DialogTitle className="sr-only">Thread Roundup</DialogTitle>
 +            <DialogDescription className="sr-only">
 +              Browse chats or check threads to ask the Global Coordinator about them.
 +            </DialogDescription>
@@ -4848,7 +4857,7 @@ index 0000000000000000000000000000000000000000..76e6afb5a3c7f054d98bf6d2943af466
 +}
 diff --git a/apps/web/src/components/outline/bulkSelection.browser.test.tsx b/apps/web/src/components/outline/bulkSelection.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..1307e4057b6eabaa6c06d23e1768770560959215
+index 0000000000000000000000000000000000000000..33b40b2289b9d3d4650d2a723dbd0fc777248688
 --- /dev/null
 +++ b/apps/web/src/components/outline/bulkSelection.browser.test.tsx
 @@ -0,0 +1,182 @@
@@ -4946,7 +4955,7 @@ index 0000000000000000000000000000000000000000..1307e4057b6eabaa6c06d23e17687705
 +  await check("Studio").click();
 +  await check(remote.title).click();
 +  expect(check(untouched.title).query()).toBeNull();
-+  await page.getByRole("textbox", { name: "Filter work outline" }).fill("Remote");
++  await page.getByRole("textbox", { name: "Filter Roundup" }).fill("Remote");
 +  await expect.element(page.getByText("3 threads selected", { exact: true })).toBeVisible();
 +  await button("Mark as read").click();
 +  await vi.waitFor(() => expect(apply).toHaveBeenCalledTimes(1));
@@ -5198,7 +5207,7 @@ index 0000000000000000000000000000000000000000..b5c5d2cb01ae7d25e35ebae53f81ffff
 +}
 diff --git a/apps/web/src/components/outline/data.ts b/apps/web/src/components/outline/data.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..af04299cc98fd5fc12b3f42a4cd89080bae4fae4
+index 0000000000000000000000000000000000000000..fd18a0eb3c5b32b1e3cc957b425e13169ec88851
 --- /dev/null
 +++ b/apps/web/src/components/outline/data.ts
 @@ -0,0 +1,44 @@
@@ -5226,7 +5235,7 @@ index 0000000000000000000000000000000000000000..af04299cc98fd5fc12b3f42a4cd89080
 +          environmentId,
 +          input: { cwd, relativePath: "work-outline/local.json", allowMissing: true },
 +        }),
-+        { label: "Read Work Outline notes", reportFailure: false, refresh: true },
++        { label: "Read Thread Roundup notes", reportFailure: false, refresh: true },
 +      );
 +      if (disposed) return;
 +      if (result._tag === "Failure" || result.value.truncated || result.value.readOnly) {
@@ -6311,7 +6320,7 @@ index 0000000000000000000000000000000000000000..79cdcdc32c87257b348c93804187e47f
 +});
 diff --git a/apps/web/src/components/outline/masterFlow.browser.test.tsx b/apps/web/src/components/outline/masterFlow.browser.test.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..c2a98ed42ad6215f6517b731c290dbf9f2377c7f
+index 0000000000000000000000000000000000000000..a7745e55a5885f9ad8ba404e72d4638c7291f5dd
 --- /dev/null
 +++ b/apps/web/src/components/outline/masterFlow.browser.test.tsx
 @@ -0,0 +1,390 @@
@@ -6651,8 +6660,8 @@ index 0000000000000000000000000000000000000000..c2a98ed42ad6215f6517b731c290dbf9
 +      await app.router.navigate({ href: "/" + ENVIRONMENT_ID + "/" + map.id });
 +      await expect.element(button("Threads")).toBeVisible();
 +      await button("Threads").click();
-+      await expect.element(button("Work outline")).toHaveAttribute("aria-pressed", "false");
-+      await button("Work outline").click();
++      await expect.element(button("Roundup")).toHaveAttribute("aria-pressed", "false");
++      await button("Roundup").click();
 +    }
 +    {
 +      await using _fresh = await openApp("/settings/general");
@@ -6997,7 +7006,7 @@ index 0000000000000000000000000000000000000000..99e0270246348a82fcf706556a506aec
 +}
 diff --git a/apps/web/src/components/outline/model.test.ts b/apps/web/src/components/outline/model.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..11f859846faebb6cef809458c43959a6625c51e1
+index 0000000000000000000000000000000000000000..e1a5ce18c8e0fb687c7b4ce9ddfa095a88207d2e
 --- /dev/null
 +++ b/apps/web/src/components/outline/model.test.ts
 @@ -0,0 +1,393 @@
@@ -7040,7 +7049,7 @@ index 0000000000000000000000000000000000000000..11f859846faebb6cef809458c43959a6
 +  ...r,
 +  thread: { ...r.thread, pinnedAt: now.toISOString() },
 +});
-+describe("Work Outline", () => {
++describe("Thread Roundup", () => {
 +  it("counts matching overview chats once as headings alongside matching child threads", () => {
 +    const child = row("child");
 +    const overview = row("overview");
@@ -7664,10 +7673,10 @@ index 0000000000000000000000000000000000000000..20664e575bf794b954d132ddd50d5fcf
 +}
 diff --git a/apps/web/src/components/outline/outline.css b/apps/web/src/components/outline/outline.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..fb2ad2c8528bc89052c1e085641182666847afb1
+index 0000000000000000000000000000000000000000..9556090c02853042dce3329d6516c6db4cd9b831
 --- /dev/null
 +++ b/apps/web/src/components/outline/outline.css
-@@ -0,0 +1,948 @@
+@@ -0,0 +1,952 @@
 +.wo-launch,
 +.wo-layout {
 +  --wo-muted: var(--muted-foreground);
@@ -8009,6 +8018,10 @@ index 0000000000000000000000000000000000000000..fb2ad2c8528bc89052c1e08564118266
 +.wo-totals {
 +  gap: 7px;
 +  margin-left: 6px;
++}
++/* Preserve the usual status order while leaving unread visible in compact panes. */
++.wo-totals .wo-status:not(.unread) {
++  order: -1;
 +}
 +.wo-count {
 +  min-width: 21px;
@@ -8418,7 +8431,7 @@ index 0000000000000000000000000000000000000000..fb2ad2c8528bc89052c1e08564118266
 +  }
 +}
 +@container work-tree (max-width: 320px) {
-+  .wo-dock .wo-totals .wo-status {
++  .wo-dock .wo-totals .wo-status:not(.unread) {
 +    display: none;
 +  }
 +}
@@ -9004,7 +9017,7 @@ index 0000000000000000000000000000000000000000..d9858b5d7ad9e96789f0bc1c5576eb39
 +});
 diff --git a/apps/web/src/components/outline/overviewScope.ts b/apps/web/src/components/outline/overviewScope.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b1a149f146cebcac9f786cf1a69f9a868251f18
+index 0000000000000000000000000000000000000000..a594a50359a6c28dbd954d6910dd79c28225f157
 --- /dev/null
 +++ b/apps/web/src/components/outline/overviewScope.ts
 @@ -0,0 +1,282 @@
@@ -9202,7 +9215,7 @@ index 0000000000000000000000000000000000000000..7b1a149f146cebcac9f786cf1a69f9a8
 +    groupChatKey(chat) === null
 +  )
 +    throw new Error(
-+      "Cannot verify this Group Coordinator and its native group. Refresh the outline before sending.",
++      "Cannot verify this Group Coordinator and its native group. Refresh Roundup before sending.",
 +    );
 +  if (
 +    threadContexts.length ||
@@ -9560,6 +9573,252 @@ index 0000000000000000000000000000000000000000..4cfa380fb74a739275491f603d2422be
 +  }
 +  return { rank, applyGroupOrder, applyOrder, reorder, reorderGroup, groupPins: pins };
 +}
+diff --git a/apps/web/src/components/outline/unreadCounts.browser.test.tsx b/apps/web/src/components/outline/unreadCounts.browser.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a37c4a6f277b16bae10ce10124737aa9419af49
+--- /dev/null
++++ b/apps/web/src/components/outline/unreadCounts.browser.test.tsx
+@@ -0,0 +1,240 @@
++import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
++import { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
++import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
++import { WS_METHODS } from "@t3tools/contracts/rpc";
++import type * as Context from "effect/Context";
++import * as Effect from "effect/Effect";
++import { expect, it, vi } from "vite-plus/test";
++import { page } from "vite-plus/test/browser";
++import "~/index.css";
++import "~/components/ChatView";
++import {
++  ENVIRONMENT_ID,
++  PROJECT_ID,
++  answerRpc,
++  dispatchedCommands,
++  installFakeEnvironment,
++  threadWithHistory,
++  type FakeDriver,
++} from "../../../test/fakeEnvironment";
++import { openApp } from "../../../test/openApp";
++import { render } from "../../../test/render";
++import { makeThreadFixture } from "../../test-fixtures";
++import { OutlineDock } from "./WorkOutline";
++import { groupChatId } from "./groupChat";
++import { outlineSessionKey } from "./outlineSession";
++import { getMasterProfile, saveMaster } from "./profile";
++import { workWebEnabled } from "./webMode";
++
++// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Route the real Mark as read action into the in-process app driver.
++vi.mock(
++  "../../../../../packages/client-runtime/src/connection/driver.ts",
++  async (importOriginal) => {
++    const [actual, { fakeDriver }, Layer] = await Promise.all([
++      importOriginal<{ readonly ConnectionDriver: Context.Key<unknown, FakeDriver> }>(),
++      import("../../../test/fakeEnvironment"),
++      import("effect/Layer"),
++    ]);
++    return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
++  },
++);
++
++const button = (name: string) => page.getByRole("button", { name, exact: true });
++const row = (name: string) => button(name).element().closest(".wo-row")!;
++const group = { id: "unread-project", name: "Recorder app" };
++const expanded = "t3:work-outline:dock-expanded:v1";
++const summary = async (name: string, unread: number, size: number) => {
++  await vi.waitFor(() => {
++    const badge = row(name).querySelector<HTMLElement>(".wo-totals .wo-status.unread");
++    expect(badge?.textContent).toBe(unread + " unread");
++    expect(badge?.getBoundingClientRect().width).toBeGreaterThan(0);
++    expect(row(name).querySelector(".wo-count")?.textContent).toBe(String(size));
++  });
++};
++
++for (const parentUnread of [false, true]) {
++  it.runIf(workWebEnabled)(
++    parentUnread
++      ? "counts the unread parent and six descendants once in open and folded branches"
++      : "counts seven unread descendants under a read parent and updates after Mark as read",
++    async () => {
++      const prefix = parentUnread ? "whole-" : "below-";
++      const chat = (title: string, unread = true) => ({
++        ...threadWithHistory(prefix + title.replaceAll(" ", "-"), 1),
++        title,
++        group,
++        unread,
++      });
++      const master = threadWithHistory(prefix + "desk", 1);
++      const coordinator = { ...chat("Coordinator", false), id: groupChatId(group.id) };
++      const parent = chat("Recording quality", parentUnread);
++      const comparison = chat("Compare filters");
++      const review = chat("Blind review");
++      const siblings = ["Mic selection", "Upgrade", "Clipping", "Feedback", "Noise"]
++        .slice(0, parentUnread ? 4 : 5)
++        .map((name) => chat(name));
++      const members = [parent, comparison, review, ...siblings];
++      const other = { ...chat("Checkout", false), group: { id: "shop", name: "Bookshop" } };
++      const ref = (t: typeof parent) => scopeThreadRef(ENVIRONMENT_ID, t.id);
++      // Use saved parent IDs, the same path used by user-arranged branches.
++      const notes = JSON.stringify({
++        version: 1,
++        entries: [comparison, review, ...siblings].map((thread) => ({
++          ...ref(thread),
++          parent: ref(thread === review ? comparison : parent),
++        })),
++      });
++      using _files = answerRpc(
++        WS_METHODS.projectsReadFile,
++        ({ relativePath }: { relativePath: string }) => {
++          const exists = relativePath === "work-outline/local.json";
++          const contents = exists ? notes : "";
++          return Effect.succeed({
++            relativePath,
++            contents,
++            byteLength: contents.length,
++            truncated: false,
++            exists,
++          });
++        },
++      );
++      saveMaster({ environmentId: ENVIRONMENT_ID, projectId: PROJECT_ID, threadId: master.id });
++      sessionStorage.removeItem(outlineSessionKey(getMasterProfile()));
++      localStorage.setItem(
++        expanded,
++        JSON.stringify([
++          "group/" + group.id,
++          scopedThreadKey(ref(parent)),
++          scopedThreadKey(ref(comparison)),
++        ]),
++      );
++      using _env = installFakeEnvironment([master, coordinator, ...members, other], {
++        acceptCommands: true,
++        settings: { threadGroupsEnabled: true },
++      });
++      // Start with the pre-rename sidebar preference, expanded rows and shared hierarchy.
++      const modeKey = "t3:work-outline:mode:v1";
++      sessionStorage.setItem(modeKey, "threads");
++      await page.viewport(1536, 960);
++      await using _app = await openApp("/" + ENVIRONMENT_ID + "/" + master.id);
++      await expect.element(button("Threads")).toHaveAttribute("aria-pressed", "true");
++      await button("Roundup").click();
++      await expect.element(button("Roundup")).toHaveAttribute("aria-pressed", "true");
++      expect(sessionStorage.getItem(modeKey)).toBe("outline");
++      const all = button("All work " + (members.length + 2));
++      await expect.element(all).toBeVisible();
++      await expect.element(button("Unread 7")).toBeVisible();
++      await summary(group.name, 7, members.length);
++      await summary(parent.title, 7, members.length);
++      await summary(comparison.title, 2, 2);
++      expect(row(other.group.name).querySelector(".wo-totals .unread")).toBeNull();
++      await button("Fold " + parent.title).click();
++      await summary(parent.title, 7, members.length);
++      await summary(group.name, 7, members.length);
++      await button("Fold " + group.name).click();
++      await summary(group.name, 7, members.length);
++      await button("Unread 7").click();
++      await summary(group.name, 7, 7);
++      expect(button(other.group.name).query()).toBeNull();
++      await button("Expand " + group.name).click();
++      if (parentUnread) {
++        await summary(parent.title, 7, 7);
++        await button("Expand " + parent.title).click();
++        await summary(parent.title, 7, 7);
++      } else {
++        // A read ancestor drops out before the filtered tree is built.
++        expect(button(parent.title).query()).toBeNull();
++      }
++      await summary(comparison.title, 2, 2);
++      const visible = () =>
++        Array.from(
++          document.querySelectorAll(".wo-thread .wo-title"),
++          (el) => el.textContent,
++        ).sort();
++      const titles = members
++        .filter((t) => t.unread)
++        .map((t) => t.title)
++        .sort();
++      expect(visible()).toEqual(titles);
++      await page
++        .getByRole("checkbox", { name: "Select " + siblings[0]!.title, exact: true })
++        .click();
++      await button("Mark as read").click();
++      await expect.element(button("Unread 6")).toBeVisible();
++      await summary(group.name, 6, 6);
++      expect(visible()).toEqual(titles.filter((title) => title !== siblings[0]!.title));
++      expect(
++        dispatchedCommands().flatMap((c) =>
++          c.type === "thread.visit" && c.threadId !== master.id ? [c.threadId] : [],
++        ),
++      ).toEqual([siblings[0]!.id]);
++      await all.click();
++      if (!parentUnread) await button("Expand " + parent.title).click();
++      await summary(group.name, 6, members.length);
++      await summary(parent.title, 6, members.length);
++      await summary(comparison.title, 2, 2);
++      expect(dispatchedCommands().some((c) => c.type === "message.dispatch")).toBe(false);
++      localStorage.removeItem(expanded);
++      saveMaster(null);
++    },
++  );
++}
++
++it("keeps unread totals visible alongside needs, working and failed runs at compact widths", async () => {
++  const make = (id: string) => makeThreadFixture({ id: ThreadId.make(id), title: id, group });
++  const completedAt = "2099-04-08T09:30:00.000Z";
++  const unread = Array.from({ length: 7 }, (_, i) => ({
++    ...make("unseen-" + i),
++    lastVisitedAt: "2099-04-08T09:00:00.000Z",
++    latestRun: {
++      runId: RunId.make("run-" + i),
++      status: i === 0 ? ("failed" as const) : ("completed" as const),
++      requestedAt: "2099-04-08T09:26:00.000Z",
++      startedAt: "2099-04-08T09:27:00.000Z",
++      completedAt,
++      assistantMessageId: null,
++    },
++  }));
++  const working = {
++    ...make("working"),
++    runtime: {
++      status: "running" as const,
++      activeRunId: null,
++      providerInstanceId: ProviderInstanceId.make("codex"),
++      providerName: "Codex",
++      lastError: null,
++      updatedAt: completedAt,
++    },
++  };
++  const needs = { ...make("needs"), hasPendingUserInput: true };
++  const panel = (width: number) => (
++    <div style={{ width, height: 760 }}>
++      <OutlineDock
++        active={[...unread, working, needs]}
++        settled={[]}
++        snoozed={[]}
++        labels={new Map()}
++        openThread={vi.fn()}
++        master={undefined}
++        masterCwd={undefined}
++        current={null}
++      />
++    </div>
++  );
++  localStorage.setItem(expanded, "[]");
++  await page.viewport(1280, 850);
++  await using screen = await render(panel(850));
++  for (const width of [850, 540, 400, 310]) {
++    await screen.rerender(panel(width));
++    await expect.element(button("Unread 7")).toBeVisible();
++    await expect.element(button("Stopped 1")).toBeVisible();
++    await summary(group.name, 7, 9);
++    const bars = Array.from(row(group.name).querySelectorAll<HTMLElement>(".wo-meter > span"));
++    expect(
++      bars.reduce((total, bar) => total + Number.parseFloat(bar.style.width), 0),
++    ).toBeLessThanOrEqual(100.001);
++  }
++  await button("Unread 7").click();
++  await summary(group.name, 7, 7);
++  localStorage.removeItem(expanded);
++});
 diff --git a/apps/web/src/components/outline/webMode.ts b/apps/web/src/components/outline/webMode.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..f9bde9dc810d9f729596781c12090da894dea471

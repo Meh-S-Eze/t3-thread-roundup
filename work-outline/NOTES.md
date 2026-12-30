@@ -1,6 +1,6 @@
 # Optional project notes
 
-Work Outline works without this helper. For personal review labels or an explicit parent override, copy `control.mjs` to `work-outline/control.mjs` in the project that holds your Global Coordinator. The helper uses only Node's standard library.
+Thread Roundup works without this helper. For personal review labels or an explicit parent override, copy `control.mjs` to `work-outline/control.mjs` in the project that holds your Global Coordinator. The helper uses only Node's standard library.
 
 Keep `work-outline/local.json`, `work-outline/.local.lock/` and `work-outline/.local-*.tmp` out of version control. The JSON file can contain private IDs and notes. Anyone with access to that project may be able to read it.
 
@@ -9,14 +9,14 @@ From that project root, list the current records with `node work-outline/control
 ```json
 [
   {
-    "environmentId": "studio",
-    "threadId": "foldout",
+    "environmentId": "example",
+    "threadId": "blind-test",
     "status": "review",
-    "parent": { "environmentId": "studio", "threadId": "guide" }
+    "parent": { "environmentId": "example", "threadId": "filters" }
   }
 ]
 ```
 
-Each entry patches just the supplied fields. A status can be `open`, `waiting`, `review` or `finished`. Set `status` to `null` to clear it. A `null` parent puts a thread at the top level. A parent of `"auto"` restores detected ancestry. Cycles are rejected. Make a private backup before changing an existing file. Use **Refresh shared outline settings** in the outline to reload the result.
+Each entry patches just the supplied fields. A status can be `open`, `waiting`, `review` or `finished`. Set `status` to `null` to clear it. A `null` parent puts a thread at the top level. A parent of `"auto"` restores detected ancestry. Cycles are rejected. Make a private backup before changing an existing file. Use **Refresh shared Roundup settings** in Roundup to reload the result.
 
 The helper updates local display metadata only. Native moves, renames, snoozes and other T3 actions use T3's own controls or an authorized agent. Choosing a Global Coordinator does not install the helper or give it project instructions automatically.
